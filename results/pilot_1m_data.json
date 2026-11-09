@@ -1,0 +1,145 @@
+{
+  "categorical_distinct_counts": {
+    "campaign": 675,
+    "cat1": 9,
+    "cat2": 63,
+    "cat3": 1789,
+    "cat4": 16,
+    "cat5": 51,
+    "cat6": 30,
+    "cat7": 23462,
+    "cat8": 11,
+    "cat9": 30
+  },
+  "categorical_missing_counts": {
+    "campaign": 0,
+    "cat1": 0,
+    "cat2": 0,
+    "cat3": 0,
+    "cat4": 0,
+    "cat5": 0,
+    "cat6": 0,
+    "cat7": 0,
+    "cat8": 0,
+    "cat9": 0
+  },
+  "categorical_missing_rates": {
+    "campaign": 0.0,
+    "cat1": 0.0,
+    "cat2": 0.0,
+    "cat3": 0.0,
+    "cat4": 0.0,
+    "cat5": 0.0,
+    "cat6": 0.0,
+    "cat7": 0.0,
+    "cat8": 0.0,
+    "cat9": 0.0
+  },
+  "columns": [
+    "timestamp",
+    "uid",
+    "campaign",
+    "conversion",
+    "conversion_timestamp",
+    "conversion_id",
+    "attribution",
+    "click",
+    "click_pos",
+    "click_nb",
+    "cost",
+    "cpo",
+    "time_since_last_click",
+    "cat1",
+    "cat2",
+    "cat3",
+    "cat4",
+    "cat5",
+    "cat6",
+    "cat7",
+    "cat8",
+    "cat9"
+  ],
+  "conversion_delay_seconds": {
+    "max": 2591964,
+    "median": 300906,
+    "min": 1,
+    "p90": 1803490
+  },
+  "conversion_positive_rows": 49118,
+  "conversion_without_click_rows": 0,
+  "distinct_positive_conversion_ids": 44863,
+  "positive_conversion_id_overlap": {
+    "train_test": 262,
+    "train_validation": 461,
+    "validation_test": 239
+  },
+  "sample_gzip_bytes": 39427464,
+  "sample_gzip_sha256": "175d5ec4018b840a3048783acd347879984b1f7e0e3e6d89319744889b09a2b5",
+  "sample_rows": 1000000,
+  "sample_seed": 42,
+  "sample_time_range_seconds": [
+    0,
+    2671199
+  ],
+  "sample_volume_path": "/data/pilot_1m.tsv.gz",
+  "sampler_code_sha256": "a5f21bad9b70efeb8f8deff87c390abe2277247fc766ff0c8cc99d8c9219cae5",
+  "source_conversion_without_click_rows": 0,
+  "source_distinct_positive_conversion_ids": 435810,
+  "source_label_counts": {
+    "0,0,0": 10520464,
+    "1,0,0": 5141367,
+    "1,1,0": 363772,
+    "1,1,1": 442424
+  },
+  "source_label_validation": "passed",
+  "source_max_conversion_time_seconds": 5262888,
+  "source_max_impression_time_seconds": 2671199,
+  "source_revision": "904188a63cbad78bee43cd26ff5ee4ac77903986",
+  "source_rows": 16468027,
+  "source_url": "https://huggingface.co/datasets/criteo/criteo-attribution-dataset/resolve/904188a63cbad78bee43cd26ff5ee4ac77903986/criteo_attribution_dataset.tsv.gz",
+  "split_boundaries_seconds": [
+    1848783,
+    2269327
+  ],
+  "splits": {
+    "test": {
+      "attribution": 3950,
+      "click": 54835,
+      "click_prevalence": 0.36556666666666665,
+      "conversion": 7243,
+      "distinct_positive_conversion_ids": 6963,
+      "distinct_users": 143046,
+      "joint": 7243,
+      "joint_prevalence": 0.048286666666666665,
+      "rows": 150000
+    },
+    "train": {
+      "attribution": 19106,
+      "click": 250854,
+      "click_prevalence": 0.3583633690905273,
+      "conversion": 34658,
+      "distinct_positive_conversion_ids": 31897,
+      "distinct_users": 614401,
+      "joint": 34658,
+      "joint_prevalence": 0.04951149930214186,
+      "rows": 699999
+    },
+    "validation": {
+      "attribution": 4051,
+      "click": 55514,
+      "click_prevalence": 0.3700908660608929,
+      "conversion": 7217,
+      "distinct_positive_conversion_ids": 6925,
+      "distinct_users": 143344,
+      "joint": 7217,
+      "joint_prevalence": 0.04811301257991613,
+      "rows": 150001
+    }
+  },
+  "test_user_seen_in_train_rate": 0.14524698348782908,
+  "user_id_overlap": {
+    "train_test": 20777,
+    "train_validation": 22806,
+    "validation_test": 8185
+  }
+}

@@ -14,18 +14,24 @@ from urllib.request import urlopen
 import modal
 
 
+SOURCE_REVISION = "904188a63cbad78bee43cd26ff5ee4ac77903986"
 SOURCE_URL = (
     "https://huggingface.co/datasets/criteo/criteo-attribution-dataset/resolve/"
-    "904188a63cbad78bee43cd26ff5ee4ac77903986/"
+    f"{SOURCE_REVISION}/"
     "criteo_attribution_dataset.tsv.gz"
 )
 SAMPLE_SIZE = 100_000
 SAMPLE_SEED = 42
 SAMPLE_PATH = Path("/data/pilot_100k.tsv.gz")
+LARGE_SAMPLE_SIZE = 1_000_000
+LARGE_SAMPLE_PATH = Path("/data/pilot_1m.tsv.gz")
+LARGE_RESULT_PATH = Path(__file__).resolve().parent / "results" / "pilot_1m_data.json"
+CONVERSION_WINDOW_SECONDS = 30 * 24 * 60 * 60
 CATEGORICAL_FEATURES = ("campaign", *(f"cat{number}" for number in range(1, 10)))
 LABEL_FIELDS = ("click", "conversion", "attribution")
 REQUIRED_FIELDS = (
     "timestamp",
+    "uid",
     "conversion_timestamp",
     "conversion_id",
     *CATEGORICAL_FEATURES,
@@ -36,10 +42,36 @@ app = modal.App("ad-multitask-ranking-pilot")
 volume = modal.Volume.from_name("ad-multitask-ranking-data", create_if_missing=True)
 
 
+def validate_source_row(
+    row: list[str], positions: dict[str, int], row_number: int
+) -> tuple[str, str, str, int, int, str]:
+    """Validate one impression's observed labels and timing."""
+    click, conversion, attribution = (row[positions[field]] for field in LABEL_FIELDS)
+    if any(label not in ("0", "1") for label in (click, conversion, attribution)):
+        raise ValueError(f"Row {row_number} has a non-binary label")
+    if attribution == "1" and conversion == "0":
+        raise ValueError(f"Row {row_number} has attribution without conversion")
+    impression_time = int(row[positions["timestamp"]])
+    conversion_time = int(row[positions["conversion_timestamp"]])
+    conversion_id = row[positions["conversion_id"]]
+    if impression_time < 0:
+        raise ValueError(f"Row {row_number} has a negative impression timestamp")
+    if conversion == "1":
+        if not impression_time <= conversion_time <= impression_time + CONVERSION_WINDOW_SECONDS:
+            raise ValueError(f"Row {row_number} has a conversion outside the 30-day window")
+        if conversion_id in ("", "-1"):
+            raise ValueError(f"Row {row_number} lacks a positive conversion ID")
+    elif conversion_time != -1 or conversion_id != "-1":
+        raise ValueError(f"Row {row_number} has inconsistent negative conversion sentinels")
+    return click, conversion, attribution, impression_time, conversion_time, conversion_id
+
+
 def select_sample(
     rows: csv.reader, sample_size: int, seed: int
-) -> tuple[list[list[str]], int, Counter[tuple[str, str, str]], int, int]:
+) -> tuple[list[list[str]], dict[str, object]]:
     """Uniformly sample rows while counting labels over the full source."""
+    if sample_size < 1:
+        raise ValueError("sample_size must be positive")
     header = next(rows)
     positions = {field: offset for offset, field in enumerate(header)}
     missing = set(REQUIRED_FIELDS) - positions.keys()
@@ -51,25 +83,47 @@ def select_sample(
     labels: Counter[tuple[str, str, str]] = Counter()
     max_impression_time = -1
     max_conversion_time = -1
-    for row_number, row in enumerate(rows, start=1):
+    unique_positive_conversion_ids: set[str] = set()
+    conversion_without_click_rows = 0
+    source_count = 0
+    for source_count, row in enumerate(rows, start=1):
         if len(row) != len(header):
-            raise ValueError(f"Row {row_number} has {len(row)} fields, expected {len(header)}")
-        labels[tuple(row[positions[field]] for field in LABEL_FIELDS)] += 1
-        max_impression_time = max(max_impression_time, int(row[positions["timestamp"]]))
-        max_conversion_time = max(
-            max_conversion_time, int(row[positions["conversion_timestamp"]])
+            raise ValueError(f"Row {source_count} has {len(row)} fields, expected {len(header)}")
+        click, conversion, attribution, impression_time, conversion_time, conversion_id = (
+            validate_source_row(row, positions, source_count)
         )
-        if row_number <= sample_size:
+        if conversion == "1":
+            unique_positive_conversion_ids.add(conversion_id)
+            if click == "0":
+                conversion_without_click_rows += 1
+        labels[(click, conversion, attribution)] += 1
+        max_impression_time = max(max_impression_time, impression_time)
+        max_conversion_time = max(max_conversion_time, conversion_time)
+        if source_count <= sample_size:
             sample.append(row)
         else:
-            replacement = rng.randrange(row_number)
+            replacement = rng.randrange(source_count)
             if replacement < sample_size:
                 sample[replacement] = row
 
     if len(sample) < sample_size:
         raise ValueError(f"Only {len(sample)} source rows; expected at least {sample_size}")
+    if conversion_without_click_rows:
+        raise ValueError(
+            f"Source has {conversion_without_click_rows} conversion-positive unclicked rows"
+        )
     sample.sort(key=lambda row: int(row[positions["timestamp"]]))
-    return [header, *sample], row_number, labels, max_impression_time, max_conversion_time
+    return [header, *sample], {
+        "source_rows": source_count,
+        "source_label_counts": {
+            ",".join(label): count for label, count in sorted(labels.items())
+        },
+        "source_max_impression_time_seconds": max_impression_time,
+        "source_max_conversion_time_seconds": max_conversion_time,
+        "source_distinct_positive_conversion_ids": len(unique_positive_conversion_ids),
+        "source_conversion_without_click_rows": conversion_without_click_rows,
+        "source_label_validation": "passed",
+    }
 
 
 def inspect_sample(rows: list[list[str]]) -> dict[str, object]:
@@ -84,6 +138,8 @@ def inspect_sample(rows: list[list[str]]) -> dict[str, object]:
         "validation": Counter(),
         "test": Counter(),
     }
+    split_user_ids: dict[str, set[str]] = {name: set() for name in splits}
+    split_positive_conversion_ids: dict[str, set[str]] = {name: set() for name in splits}
     unique_categories = {field: set() for field in CATEGORICAL_FEATURES}
     missing_categories: Counter[str] = Counter()
     conversion_ids: set[str] = set()
@@ -99,11 +155,17 @@ def inspect_sample(rows: list[list[str]]) -> dict[str, object]:
             else "test"
         )
         splits[split]["rows"] += 1
+        split_user_ids[split].add(row[positions["uid"]])
         for field in LABEL_FIELDS:
             splits[split][field] += int(row[positions[field]])
+        splits[split]["joint"] += int(row[positions["click"]]) * int(
+            row[positions["conversion"]]
+        )
         if row[positions["conversion"]] == "1":
             conversion_rows += 1
-            conversion_ids.add(row[positions["conversion_id"]])
+            conversion_id = row[positions["conversion_id"]]
+            conversion_ids.add(conversion_id)
+            split_positive_conversion_ids[split].add(conversion_id)
             conversion_delays.append(
                 int(row[positions["conversion_timestamp"]]) - impression_time
             )
@@ -113,18 +175,53 @@ def inspect_sample(rows: list[list[str]]) -> dict[str, object]:
             if category in ("", "-1"):
                 missing_categories[field] += 1
 
+    if any(counts["rows"] == 0 for counts in splits.values()):
+        raise ValueError("Temporal sample contains an empty split")
+    if not conversion_delays:
+        raise ValueError("Sample contains no conversion-positive rows")
     conversion_delays.sort()
+    split_pairs = (("train", "validation"), ("train", "test"), ("validation", "test"))
     return {
         "columns": header,
         "sample_rows": len(sample),
         "sample_time_range_seconds": [timestamps[0], timestamps[-1]],
         "split_boundaries_seconds": [train_end, validation_end],
-        "splits": {name: dict(counts) for name, counts in splits.items()},
+        "splits": {
+            name: {
+                **dict(counts),
+                "click_prevalence": counts["click"] / counts["rows"],
+                "joint_prevalence": counts["joint"] / counts["rows"],
+                "distinct_users": len(split_user_ids[name]),
+                "distinct_positive_conversion_ids": len(split_positive_conversion_ids[name]),
+            }
+            for name, counts in splits.items()
+        },
+        "positive_conversion_id_overlap": {
+            f"{first}_{second}": len(
+                split_positive_conversion_ids[first] & split_positive_conversion_ids[second]
+            )
+            for first, second in split_pairs
+        },
+        "user_id_overlap": {
+            f"{first}_{second}": len(split_user_ids[first] & split_user_ids[second])
+            for first, second in split_pairs
+        },
+        "test_user_seen_in_train_rate": len(
+            split_user_ids["train"] & split_user_ids["test"]
+        ) / len(split_user_ids["test"]),
         "categorical_distinct_counts": {
             name: len(categories) for name, categories in unique_categories.items()
         },
-        "categorical_missing_counts": dict(missing_categories),
+        "categorical_missing_counts": {
+            field: missing_categories[field] for field in CATEGORICAL_FEATURES
+        },
+        "categorical_missing_rates": {
+            field: missing_categories[field] / len(sample) for field in CATEGORICAL_FEATURES
+        },
         "conversion_positive_rows": conversion_rows,
+        "conversion_without_click_rows": sum(
+            counts["conversion"] - counts["joint"] for counts in splits.values()
+        ),
         "distinct_positive_conversion_ids": len(conversion_ids),
         "conversion_delay_seconds": {
             "min": conversion_delays[0],
@@ -135,36 +232,39 @@ def inspect_sample(rows: list[list[str]]) -> dict[str, object]:
     }
 
 
-@app.function(cpu=1.0, memory=1024, timeout=1200, volumes={"/data": volume})
-def run_pilot() -> dict[str, object]:
+@app.function(cpu=1.0, memory=8192, timeout=1200, volumes={"/data": volume})
+def run_pilot(sample_size: int = SAMPLE_SIZE) -> dict[str, object]:
+    if sample_size == SAMPLE_SIZE:
+        sample_path = SAMPLE_PATH
+    elif sample_size == LARGE_SAMPLE_SIZE:
+        sample_path = LARGE_SAMPLE_PATH
+    else:
+        raise ValueError(f"Unsupported sample size: {sample_size}")
+
     with urlopen(SOURCE_URL, timeout=120) as response:
         with gzip.GzipFile(fileobj=response) as compressed:
             with io.TextIOWrapper(compressed, encoding="utf-8", newline="") as decoded:
-                rows, source_count, full_labels, max_impression, max_conversion = (
-                    select_sample(csv.reader(decoded, delimiter="\t"), SAMPLE_SIZE, SAMPLE_SEED)
+                rows, source_summary = (
+                    select_sample(csv.reader(decoded, delimiter="\t"), sample_size, SAMPLE_SEED)
                 )
 
-    with SAMPLE_PATH.open("wb") as destination:
+    summary = inspect_sample(rows)
+    with sample_path.open("wb") as destination:
         with gzip.GzipFile(fileobj=destination, mode="wb", mtime=0) as compressed:
             with io.TextIOWrapper(compressed, encoding="utf-8", newline="") as encoded:
                 writer = csv.writer(encoded, delimiter="\t", lineterminator="\n")
                 writer.writerows(rows)
     volume.commit()
-    with SAMPLE_PATH.open("rb") as sample_file:
+    with sample_path.open("rb") as sample_file:
         sample_sha256 = hashlib.file_digest(sample_file, "sha256").hexdigest()
 
-    summary = inspect_sample(rows)
+    summary.update(source_summary)
     summary.update(
         {
             "source_url": SOURCE_URL,
-            "source_rows": source_count,
-            "source_label_counts": {
-                ",".join(label): count for label, count in sorted(full_labels.items())
-            },
-            "source_max_impression_time_seconds": max_impression,
-            "source_max_conversion_time_seconds": max_conversion,
-            "sample_volume_path": str(SAMPLE_PATH),
-            "sample_gzip_bytes": SAMPLE_PATH.stat().st_size,
+            "source_revision": SOURCE_REVISION,
+            "sample_volume_path": str(sample_path),
+            "sample_gzip_bytes": sample_path.stat().st_size,
             "sample_gzip_sha256": sample_sha256,
             "sample_seed": SAMPLE_SEED,
         }
@@ -173,23 +273,41 @@ def run_pilot() -> dict[str, object]:
 
 
 @app.local_entrypoint()
-def main() -> None:
-    print(json.dumps(run_pilot.remote(), indent=2, sort_keys=True))
+def main(sample_size: int = SAMPLE_SIZE) -> None:
+    if sample_size not in (SAMPLE_SIZE, LARGE_SAMPLE_SIZE):
+        raise ValueError(f"Unsupported sample size: {sample_size}")
+    summary = run_pilot.remote(sample_size)
+    if sample_size == LARGE_SAMPLE_SIZE:
+        summary["sampler_code_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        LARGE_RESULT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        LARGE_RESULT_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 def self_check() -> None:
-    header = ["timestamp", "conversion_timestamp", "conversion_id", *CATEGORICAL_FEATURES, *LABEL_FIELDS]
+    header = [
+        "timestamp",
+        "uid",
+        "conversion_timestamp",
+        "conversion_id",
+        *CATEGORICAL_FEATURES,
+        *LABEL_FIELDS,
+    ]
     rows = [
-        [str(index), str(index + 10), str(index), *(["a"] * 10), "1", "1", "0"]
+        [str(index), f"user-{index}", str(index + 10), str(index), *(["a"] * 10), "1", "1", "0"]
         for index in range(10)
     ]
-    selected, count, labels, max_impression, max_conversion = select_sample(
+    selected, source_summary = select_sample(
         iter([header, *rows]), 4, 42
     )
-    assert count == 10
+    assert source_summary["source_rows"] == 10
     assert len(selected) == 5
-    assert labels[("1", "1", "0")] == 10
-    assert (max_impression, max_conversion) == (9, 19)
+    assert source_summary["source_label_counts"] == {"1,1,0": 10}
+    assert source_summary["source_distinct_positive_conversion_ids"] == 10
+    assert (
+        source_summary["source_max_impression_time_seconds"],
+        source_summary["source_max_conversion_time_seconds"],
+    ) == (9, 19)
     assert inspect_sample(selected)["conversion_positive_rows"] == 4
 
 
