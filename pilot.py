@@ -7,7 +7,10 @@ import io
 import json
 import random
 import sys
+import tempfile
+import time
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -26,6 +29,7 @@ SAMPLE_PATH = Path("/data/pilot_100k.tsv.gz")
 LARGE_SAMPLE_SIZE = 1_000_000
 LARGE_SAMPLE_PATH = Path("/data/pilot_1m.tsv.gz")
 LARGE_RESULT_PATH = Path(__file__).resolve().parent / "results" / "pilot_1m_data.json"
+SOURCE_AUDIT_PATH = Path(__file__).resolve().parent / "results" / "source_validity_audit.json"
 CONVERSION_WINDOW_SECONDS = 30 * 24 * 60 * 60
 CATEGORICAL_FEATURES = ("campaign", *(f"cat{number}" for number in range(1, 10)))
 LABEL_FIELDS = ("click", "conversion", "attribution")
@@ -123,6 +127,103 @@ def select_sample(
         "source_distinct_positive_conversion_ids": len(unique_positive_conversion_ids),
         "source_conversion_without_click_rows": conversion_without_click_rows,
         "source_label_validation": "passed",
+    }
+
+
+def summarize_source_validity(rows: csv.reader) -> dict[str, object]:
+    """Count observed conversion IDs and check consistency across impressions."""
+    header = next(rows)
+    positions = {field: offset for offset, field in enumerate(header)}
+    missing = set(REQUIRED_FIELDS) - positions.keys()
+    if missing:
+        raise ValueError(f"Missing columns: {sorted(missing)}")
+
+    labels: Counter[tuple[str, str, str]] = Counter()
+    conversion_counts: Counter[str] = Counter()
+    ids_by_attribution: dict[str, set[str]] = {"0": set(), "1": set()}
+    first_identity: dict[str, tuple[str, int]] = {}
+    conflicting_users: set[str] = set()
+    conflicting_times: set[str] = set()
+    conversion_without_click_rows = 0
+    min_delay = CONVERSION_WINDOW_SECONDS
+    max_delay = 0
+    max_impression_time = -1
+    max_conversion_time = -1
+    source_count = 0
+    for source_count, row in enumerate(rows, start=1):
+        if len(row) != len(header):
+            raise ValueError(f"Row {source_count} has {len(row)} fields, expected {len(header)}")
+        click, conversion, attribution, impression_time, conversion_time, conversion_id = (
+            validate_source_row(row, positions, source_count)
+        )
+        labels[(click, conversion, attribution)] += 1
+        max_impression_time = max(max_impression_time, impression_time)
+        max_conversion_time = max(max_conversion_time, conversion_time)
+        if conversion != "1":
+            continue
+        if click == "0":
+            conversion_without_click_rows += 1
+        ids_by_attribution[attribution].add(conversion_id)
+        conversion_counts[conversion_id] += 1
+        delay = conversion_time - impression_time
+        min_delay = min(min_delay, delay)
+        max_delay = max(max_delay, delay)
+        identity = (row[positions["uid"]], conversion_time)
+        first = first_identity.setdefault(conversion_id, identity)
+        if first[0] != identity[0]:
+            conflicting_users.add(conversion_id)
+        if first[1] != identity[1]:
+            conflicting_times.add(conversion_id)
+
+    if not conversion_counts:
+        raise ValueError("Source has no conversion-positive rows")
+    impressions_per_id = sorted(conversion_counts.values())
+    positive_rows = sum(conversion_counts.values())
+    return {
+        "source_rows": source_count,
+        "source_label_counts": {
+            ",".join(label): count for label, count in sorted(labels.items())
+        },
+        "source_max_impression_time_seconds": max_impression_time,
+        "source_max_conversion_time_seconds": max_conversion_time,
+        "source_conversion_positive_impression_rows": positive_rows,
+        "source_conversion_without_click_rows": conversion_without_click_rows,
+        "source_distinct_positive_conversion_ids": len(conversion_counts),
+        "distinct_positive_conversion_ids_by_attribution": {
+            attribution: len(ids) for attribution, ids in ids_by_attribution.items()
+        },
+        "positive_conversion_ids_with_both_attribution_labels": len(
+            ids_by_attribution["0"] & ids_by_attribution["1"]
+        ),
+        "conversion_ids_with_multiple_users": len(conflicting_users),
+        "conversion_ids_with_multiple_conversion_timestamps": len(conflicting_times),
+        "impressions_per_positive_conversion_id": {
+            "min": impressions_per_id[0],
+            "median": impressions_per_id[len(impressions_per_id) // 2],
+            "p90": impressions_per_id[int(len(impressions_per_id) * 0.90)],
+            "p99": impressions_per_id[int(len(impressions_per_id) * 0.99)],
+            "max": impressions_per_id[-1],
+            "single_impression_ids": sum(count == 1 for count in impressions_per_id),
+            "multiple_impression_ids": sum(count > 1 for count in impressions_per_id),
+        },
+        "positive_conversion_delay_seconds": {"min": min_delay, "max": max_delay},
+        "label_timing_validation": "passed",
+        "feature_inputs": list(CATEGORICAL_FEATURES),
+        "excluded_source_fields": [
+            field for field in header if field not in CATEGORICAL_FEATURES
+        ],
+        "evaluation_scope": (
+            "retrospective impression-time split; outcomes can occur up to 30 days later"
+        ),
+        "published_conversion_count_reconciliation": {
+            "source": "https://ailab.criteo.com/criteo-attribution-modeling-bidding-dataset/",
+            "published_headline": "45K conversions",
+            "status": "unresolved",
+            "reason": (
+                "Observed conversion_id values exceed the headline count and some values "
+                "occur with multiple users or conversion timestamps"
+            ),
+        },
     }
 
 
@@ -270,6 +371,42 @@ def run_pilot(sample_size: int = SAMPLE_SIZE) -> dict[str, object]:
         }
     )
     return summary
+
+
+@app.function(cpu=1.0, memory=4096, timeout=1800)
+def run_source_validity_audit() -> dict[str, object]:
+    start = time.perf_counter()
+    source_hash = hashlib.sha256()
+    with tempfile.TemporaryFile() as source_file:
+        with urlopen(SOURCE_URL, timeout=120) as response:
+            while chunk := response.read(1024 * 1024):
+                source_hash.update(chunk)
+                source_file.write(chunk)
+        source_bytes = source_file.tell()
+        source_file.seek(0)
+        with gzip.GzipFile(fileobj=source_file) as compressed:
+            with io.TextIOWrapper(compressed, encoding="utf-8", newline="") as decoded:
+                summary = summarize_source_validity(csv.reader(decoded, delimiter="\t"))
+    summary.update(
+        {
+            "source_url": SOURCE_URL,
+            "source_revision": SOURCE_REVISION,
+            "source_gzip_sha256": source_hash.hexdigest(),
+            "source_gzip_bytes": source_bytes,
+            "audit_utc": datetime.now(timezone.utc).isoformat(),
+            "audit_elapsed_seconds": time.perf_counter() - start,
+        }
+    )
+    return summary
+
+
+@app.local_entrypoint()
+def audit() -> None:
+    summary = run_source_validity_audit.remote()
+    summary["audit_code_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    SOURCE_AUDIT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    SOURCE_AUDIT_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 @app.local_entrypoint()

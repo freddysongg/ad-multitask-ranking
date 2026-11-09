@@ -2,7 +2,13 @@
 
 import pytest
 
-from pilot import CATEGORICAL_FEATURES, REQUIRED_FIELDS, inspect_sample, select_sample
+from pilot import (
+    CATEGORICAL_FEATURES,
+    REQUIRED_FIELDS,
+    inspect_sample,
+    select_sample,
+    summarize_source_validity,
+)
 
 
 HEADER = list(REQUIRED_FIELDS)
@@ -71,3 +77,45 @@ def test_inspection_reports_time_split_prevalence_and_repeated_ids() -> None:
     assert summary["positive_conversion_id_overlap"]["train_test"] == 1
     assert summary["user_id_overlap"]["train_test"] == 1
     assert summary["categorical_missing_counts"] == dict.fromkeys(CATEGORICAL_FEATURES, 0)
+
+
+def test_source_audit_groups_conversion_ids_without_exposing_identities() -> None:
+    rows = [
+        source_row(0, uid="first-user", conversion_id="first-id", conversion_timestamp="10"),
+        source_row(
+            1, uid="first-user", conversion_id="first-id", conversion_timestamp="10",
+            attribution="1",
+        ),
+        source_row(2, uid="second-user", conversion_id="second-id", conversion_timestamp="20"),
+        source_row(3, uid="third-user", conversion_id="second-id", conversion_timestamp="21"),
+        source_row(
+            4, uid="fourth-user", conversion_id="third-id", conversion_timestamp="30",
+            attribution="1",
+        ),
+        source_row(5, click="0", conversion="0", conversion_id="-1", conversion_timestamp="-1"),
+    ]
+
+    summary = summarize_source_validity(iter([HEADER, *rows]))
+
+    assert summary["source_rows"] == 6
+    assert summary["source_conversion_positive_impression_rows"] == 5
+    assert summary["source_label_counts"] == {"0,0,0": 1, "1,1,0": 3, "1,1,1": 2}
+    assert summary["source_distinct_positive_conversion_ids"] == 3
+    assert summary["distinct_positive_conversion_ids_by_attribution"] == {"0": 2, "1": 2}
+    assert summary["positive_conversion_ids_with_both_attribution_labels"] == 1
+    assert summary["conversion_ids_with_multiple_users"] == 1
+    assert summary["conversion_ids_with_multiple_conversion_timestamps"] == 1
+    assert summary["impressions_per_positive_conversion_id"]["single_impression_ids"] == 1
+    assert summary["impressions_per_positive_conversion_id"]["multiple_impression_ids"] == 2
+    assert summary["positive_conversion_delay_seconds"] == {"min": 9, "max": 26}
+    assert summary["published_conversion_count_reconciliation"]["status"] == "unresolved"
+    assert "45K" in summary["published_conversion_count_reconciliation"]["published_headline"]
+    assert "first-user" not in repr(summary)
+    assert "first-id" not in repr(summary)
+
+
+def test_source_audit_rejects_conversion_outside_window() -> None:
+    row = source_row(0, conversion_timestamp="2592001")
+
+    with pytest.raises(ValueError, match="outside the 30-day window"):
+        summarize_source_validity(iter([HEADER, row]))

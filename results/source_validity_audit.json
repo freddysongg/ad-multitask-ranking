@@ -1,0 +1,75 @@
+{
+  "audit_code_sha256": "4f75f8f0eddfd328a71377abd150b69b4e33607aa2eed29f27f7210c556bb0cd",
+  "audit_elapsed_seconds": 115.195250803,
+  "audit_utc": "2026-11-09T23:58:30.038521+00:00",
+  "conversion_ids_with_multiple_conversion_timestamps": 2910,
+  "conversion_ids_with_multiple_users": 2910,
+  "distinct_positive_conversion_ids_by_attribution": {
+    "0": 200963,
+    "1": 236331
+  },
+  "evaluation_scope": "retrospective impression-time split; outcomes can occur up to 30 days later",
+  "excluded_source_fields": [
+    "timestamp",
+    "uid",
+    "conversion",
+    "conversion_timestamp",
+    "conversion_id",
+    "attribution",
+    "click",
+    "click_pos",
+    "click_nb",
+    "cost",
+    "cpo",
+    "time_since_last_click"
+  ],
+  "feature_inputs": [
+    "campaign",
+    "cat1",
+    "cat2",
+    "cat3",
+    "cat4",
+    "cat5",
+    "cat6",
+    "cat7",
+    "cat8",
+    "cat9"
+  ],
+  "impressions_per_positive_conversion_id": {
+    "max": 164,
+    "median": 1,
+    "min": 1,
+    "multiple_impression_ids": 140818,
+    "p90": 3,
+    "p99": 11,
+    "single_impression_ids": 294992
+  },
+  "label_timing_validation": "passed",
+  "positive_conversion_delay_seconds": {
+    "max": 2591997,
+    "min": 1
+  },
+  "positive_conversion_ids_with_both_attribution_labels": 1484,
+  "published_conversion_count_reconciliation": {
+    "published_headline": "45K conversions",
+    "reason": "Observed conversion_id values exceed the headline count and some values occur with multiple users or conversion timestamps",
+    "source": "https://ailab.criteo.com/criteo-attribution-modeling-bidding-dataset/",
+    "status": "unresolved"
+  },
+  "source_conversion_positive_impression_rows": 806196,
+  "source_conversion_without_click_rows": 0,
+  "source_distinct_positive_conversion_ids": 435810,
+  "source_gzip_bytes": 653015824,
+  "source_gzip_sha256": "94ac7a465564349bc7ba008602211d5990a3c53cc133abc0aadef61ea2391a98",
+  "source_label_counts": {
+    "0,0,0": 10520464,
+    "1,0,0": 5141367,
+    "1,1,0": 363772,
+    "1,1,1": 442424
+  },
+  "source_max_conversion_time_seconds": 5262888,
+  "source_max_impression_time_seconds": 2671199,
+  "source_revision": "904188a63cbad78bee43cd26ff5ee4ac77903986",
+  "source_rows": 16468027,
+  "source_url": "https://huggingface.co/datasets/criteo/criteo-attribution-dataset/resolve/904188a63cbad78bee43cd26ff5ee4ac77903986/criteo_attribution_dataset.tsv.gz"
+}
