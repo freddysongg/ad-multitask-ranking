@@ -34,8 +34,18 @@ WEIGHT_DECAY = 0.00001
 RESULT_PATH = Path(__file__).resolve().parent / "results" / "pilot_100k.json"
 LARGE_RESULT_PATH = Path(__file__).resolve().parent / "results" / "pilot_1m_3seeds.json"
 CURVE_RESULT_PATH = Path(__file__).resolve().parent / "results" / "pilot_1m_learning_curve.json"
+CONTROL_RESULT_PATH = (
+    Path(__file__).resolve().parent / "results" / "pilot_1m_single_task_control.json"
+)
 CURVE_TRAIN_SIZES = (70_000, 175_000, 350_000, 699_999)
 SUBSET_SEED = 1729
+CONTROL_RECIPES = {
+    "linear_two_head": "click_bce_plus_joint_bce",
+    "shared_bottom": "click_bce_plus_joint_bce",
+    "mmoe_3_experts": "click_bce_plus_joint_bce",
+    "shared_bottom_joint_only": "joint_bce_only",
+    "direct_joint_mlp": "joint_bce_only",
+}
 
 app = modal.App("ad-multitask-ranking-training")
 volume = modal.Volume.from_name("ad-multitask-ranking-data")
@@ -218,6 +228,17 @@ def summarize_metric_runs(
     return summary
 
 
+def validate_control_request(
+    sample_size: int, learning_curve: bool, single_task_control: bool
+) -> None:
+    if single_task_control and (sample_size != LARGE_SAMPLE_ROWS or learning_curve):
+        raise ValueError("Single-task control requires only the audited million-row sample")
+
+
+def should_select_joint_checkpoint(validation_loss: float, best_loss: float) -> bool:
+    return validation_loss < best_loss - 0.00001
+
+
 def read_sample(sample: TrainingSample) -> tuple[list[Impression], str]:
     with sample.path.open("rb") as sample_file:
         sample_sha256 = hashlib.file_digest(sample_file, "sha256").hexdigest()
@@ -300,15 +321,19 @@ def validate_curve_result(
 
 
 @app.function(image=image, cpu=2.0, memory=8192, timeout=1800, volumes={"/data": volume})
-def run_training(sample_size: int = SAMPLE_ROWS, training_rows: int = 0) -> dict[str, object]:
+def run_training(
+    sample_size: int = SAMPLE_ROWS, training_rows: int = 0,
+    single_task_control: bool = False,
+) -> dict[str, object]:
     import sklearn
     import torch
     from sklearn.metrics import average_precision_score, brier_score_loss, log_loss
     from torch.nn import functional as torch_functional
 
-    from models import LinearTwoHead, MultiGateMixtureOfExperts, SharedBottom
+    from models import DirectJoint, LinearTwoHead, MultiGateMixtureOfExperts, SharedBottom
 
     torch.set_num_threads(2)
+    validate_control_request(sample_size, bool(training_rows), single_task_control)
     sample = training_sample(sample_size)
     impressions, sample_sha256 = read_sample(sample)
     splits, boundaries = split_impressions(impressions)
@@ -359,6 +384,274 @@ def run_training(sample_size: int = SAMPLE_ROWS, training_rows: int = 0) -> dict
             "ece_10_bins": expected_calibration_error(labels, probabilities),
         }
 
+    def check_unknown_embedding(model: torch.nn.Module) -> None:
+        for embedding in model.modules():
+            if isinstance(embedding, torch.nn.Embedding):
+                if embedding.padding_idx != 0 or torch.any(embedding.weight[0] != 0):
+                    raise AssertionError("Unknown category embedding must stay zero")
+
+    def run_control() -> dict[str, object]:
+        control_factories = {
+            "linear_two_head": lambda: LinearTwoHead(vocabulary.size),
+            "shared_bottom": lambda: SharedBottom(vocabulary.size, len(FEATURE_FIELDS)),
+            "mmoe_3_experts": lambda: MultiGateMixtureOfExperts(
+                vocabulary.size, len(FEATURE_FIELDS)
+            ),
+            "shared_bottom_joint_only": lambda: SharedBottom(
+                vocabulary.size, len(FEATURE_FIELDS)
+            ),
+            "direct_joint_mlp": lambda: DirectJoint(
+                vocabulary.size, len(FEATURE_FIELDS)
+            ),
+        }
+
+        def joint_prediction(
+            model: torch.nn.Module, categories: torch.Tensor, name: str
+        ) -> tuple[torch.Tensor | None, torch.Tensor]:
+            if name == "direct_joint_mlp":
+                return None, model(categories)
+            click_probability, conditional_probability = model(categories)
+            return click_probability, click_probability * conditional_probability
+
+        def control_training_loss(
+            model: torch.nn.Module, categories: torch.Tensor,
+            click_targets: torch.Tensor, joint_targets: torch.Tensor, name: str,
+        ) -> torch.Tensor:
+            click_probability, joint_probability = joint_prediction(model, categories, name)
+            loss = torch_functional.binary_cross_entropy(joint_probability, joint_targets)
+            if CONTROL_RECIPES[name] == "click_bce_plus_joint_bce":
+                if click_probability is None:
+                    raise AssertionError("Click-supervised recipe has no click output")
+                loss = loss + torch_functional.binary_cross_entropy(
+                    click_probability, click_targets
+                )
+            return loss
+
+        def verify_loss_routes() -> None:
+            categories = torch.tensor([[1], [2]], dtype=torch.long)
+            joint_targets = torch.zeros(2)
+            no_clicks = torch.zeros(2)
+            all_clicks = torch.ones(2)
+            direct = DirectJoint(3, 1)
+            factorized = SharedBottom(3, 1)
+            with torch.no_grad():
+                for model in (direct, factorized):
+                    for parameter in model.parameters():
+                        parameter.zero_()
+                direct.joint_head.bias.fill_(-1.0)
+                factorized.click_head.bias.fill_(1.0)
+                factorized.conversion_head.bias.fill_(-1.0)
+                direct_scores = direct(categories)
+                click_scores, conditional_scores = factorized(categories)
+                expected_direct = torch_functional.binary_cross_entropy(
+                    direct_scores, joint_targets
+                )
+                expected_joint_only = torch_functional.binary_cross_entropy(
+                    click_scores * conditional_scores, joint_targets
+                )
+                expected_click_change = (
+                    torch_functional.binary_cross_entropy(click_scores, all_clicks)
+                    - torch_functional.binary_cross_entropy(click_scores, no_clicks)
+                )
+                direct_no_clicks = control_training_loss(
+                    direct, categories, no_clicks, joint_targets, "direct_joint_mlp"
+                )
+                direct_all_clicks = control_training_loss(
+                    direct, categories, all_clicks, joint_targets, "direct_joint_mlp"
+                )
+                joint_only_no_clicks = control_training_loss(
+                    factorized, categories, no_clicks, joint_targets,
+                    "shared_bottom_joint_only",
+                )
+                joint_only_all_clicks = control_training_loss(
+                    factorized, categories, all_clicks, joint_targets,
+                    "shared_bottom_joint_only",
+                )
+                multitask_no_clicks = control_training_loss(
+                    factorized, categories, no_clicks, joint_targets, "shared_bottom"
+                )
+                multitask_all_clicks = control_training_loss(
+                    factorized, categories, all_clicks, joint_targets, "shared_bottom"
+                )
+            if not torch.allclose(direct_no_clicks, expected_direct):
+                raise AssertionError("Direct model did not use its joint head")
+            if not torch.allclose(joint_only_no_clicks, expected_joint_only):
+                raise AssertionError("Joint-only factorized loss differs from joint BCE")
+            if not torch.allclose(direct_no_clicks, direct_all_clicks):
+                raise AssertionError("Direct joint loss depends on click labels")
+            if not torch.allclose(joint_only_no_clicks, joint_only_all_clicks):
+                raise AssertionError("Joint-only factorized loss depends on click labels")
+            if torch.allclose(multitask_no_clicks, multitask_all_clicks):
+                raise AssertionError("Multitask loss ignored click labels")
+            if not torch.allclose(
+                multitask_all_clicks - multitask_no_clicks, expected_click_change
+            ):
+                raise AssertionError("Multitask click-loss contribution is incorrect")
+
+        def score_control_partition(
+            model: torch.nn.Module, split_name: str, name: str
+        ) -> dict[str, float]:
+            joint_scores: list[float] = []
+            with torch.inference_mode():
+                for start in range(0, len(splits[split_name]), BATCH_SIZE):
+                    _, joint_probability = joint_prediction(
+                        model, torch_features[split_name][start : start + BATCH_SIZE], name
+                    )
+                    joint_scores.extend(joint_probability.tolist())
+            return score_binary(
+                [row.joint for row in splits[split_name]], joint_scores
+            )
+
+        def fit_control_model(
+            name: str, build_model: Callable[[], torch.nn.Module], seed: int
+        ) -> dict[str, object]:
+            torch.manual_seed(seed)
+            model = build_model()
+            check_unknown_embedding(model)
+            started = time.perf_counter()
+            optimizer = torch.optim.Adam(
+                model.parameters(), lr=LEARNING_RATE, weight_decay=WEIGHT_DECAY
+            )
+            generator = torch.Generator().manual_seed(seed)
+            best_validation = float("inf")
+            best_epoch = 0
+            best_state = None
+            stale_epochs = 0
+            for epoch in range(1, MAX_EPOCHS + 1):
+                model.train()
+                ordering = torch.randperm(len(splits["train"]), generator=generator)
+                for start in range(0, len(ordering), BATCH_SIZE):
+                    selected = ordering[start : start + BATCH_SIZE]
+                    optimizer.zero_grad()
+                    loss = control_training_loss(
+                        model, torch_features["train"][selected],
+                        torch_clicks["train"][selected],
+                        torch_joints["train"][selected], name,
+                    )
+                    loss.backward()
+                    optimizer.step()
+                model.eval()
+                with torch.inference_mode():
+                    _, validation_probability = joint_prediction(
+                        model, torch_features["validation"], name
+                    )
+                    validation_loss = float(torch_functional.binary_cross_entropy(
+                        validation_probability, torch_joints["validation"]
+                    ))
+                if should_select_joint_checkpoint(validation_loss, best_validation):
+                    best_validation = validation_loss
+                    best_epoch = epoch
+                    best_state = {
+                        key: parameter.detach().clone()
+                        for key, parameter in model.state_dict().items()
+                    }
+                    stale_epochs = 0
+                else:
+                    stale_epochs += 1
+                    if stale_epochs >= PATIENCE:
+                        break
+            if best_state is None:
+                raise RuntimeError(f"No checkpoint selected for {name} seed {seed}")
+            model.load_state_dict(best_state)
+            check_unknown_embedding(model)
+            training_seconds = time.perf_counter() - started
+            model.eval()
+            return {
+                "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
+                "best_epoch": best_epoch,
+                "epochs_ran": epoch,
+                "hit_epoch_cap": epoch == MAX_EPOCHS,
+                "best_validation_joint_bce": best_validation,
+                "training_seconds": training_seconds,
+                "train_joint": score_control_partition(model, "train", name),
+                "validation_joint": score_control_partition(model, "validation", name),
+                "test_joint": score_control_partition(model, "test", name),
+            }
+
+        verify_loss_routes()
+        control_results = {}
+        for name, build_model in control_factories.items():
+            runs = {
+                str(seed): fit_control_model(name, build_model, seed)
+                for seed in sample.seeds
+            }
+            parameter_counts = {run["parameter_count"] for run in runs.values()}
+            if len(parameter_counts) != 1:
+                raise AssertionError(f"Parameter count changed across seeds for {name}")
+            control_results[name] = {
+                "training_loss": CONTROL_RECIPES[name],
+                "output_factorization": (
+                    "direct_joint" if name == "direct_joint_mlp" else "click_times_conditional"
+                ),
+                "parameter_count": parameter_counts.pop(),
+                "runs": runs,
+                "aggregate": summarize_metric_runs([
+                    {group: run[group] for group in (
+                        "train_joint", "validation_joint", "test_joint"
+                    )}
+                    for run in runs.values()
+                ]),
+            }
+
+        positive_ids = {
+            name: {row.conversion_id for row in members if row.joint == 1}
+            for name, members in splits.items()
+        }
+        return {
+            "experiment": "single-task joint-conversion control",
+            "loss_route_self_check": "passed",
+            "sample_sha256": sample_sha256,
+            "sample_rows": len(impressions),
+            "features": FEATURE_FIELDS,
+            "label_definition": (
+                "joint = click * conversion; conversion within 30 days after impression"
+            ),
+            "conversion_without_click_rows": sum(
+                row.conversion == 1 and row.click == 0 for row in impressions
+            ),
+            "split_boundaries_seconds": boundaries,
+            "splits": split_details,
+            "positive_conversion_id_overlap": {
+                "train_validation": len(positive_ids["train"] & positive_ids["validation"]),
+                "train_test": len(positive_ids["train"] & positive_ids["test"]),
+                "validation_test": len(positive_ids["validation"] & positive_ids["test"]),
+            },
+            "vocabulary_size": vocabulary.size,
+            "unknown_embedding_strategy": "shared fixed zero index 0",
+            "vocabulary_field_sizes": {
+                field: len(vocabulary.mappings[position])
+                for position, field in enumerate(FEATURE_FIELDS)
+            },
+            "hyperparameters": {
+                "batch_size": BATCH_SIZE,
+                "max_epochs": MAX_EPOCHS,
+                "patience": PATIENCE,
+                "learning_rate": LEARNING_RATE,
+                "weight_decay": WEIGHT_DECAY,
+                "embedding_dimension": 8,
+                "shared_bottom_widths": [64, 32],
+                "mmoe_experts": 3,
+                "mmoe_expert_width": 32,
+                "selection": "minimum validation joint BCE (LogLoss)",
+            },
+            "packages": {"torch": str(torch.__version__), "scikit_learn": sklearn.__version__},
+            "models": control_results,
+            "seeds": sample.seeds,
+            "seed_scope": "model initialization and training order on one fixed sample",
+            "primary_comparison": "validation joint LogLoss and average precision",
+            "secondary_metrics": "validation joint Brier score and 10-bin ECE",
+            "comparison_scope": (
+                "direct_joint_mlp versus shared_bottom is a recipe comparison; "
+                "shared_bottom_joint_only versus shared_bottom isolates the click-loss term"
+            ),
+            "test_scope": "supplementary exploratory; already viewed in earlier experiments",
+            "train_scope": "supplementary in-sample diagnostic",
+            "evaluation_scope": "retrospective time-slice holdout on subsampled Criteo impressions",
+        }
+
+    if single_task_control:
+        return run_control()
+
     model_factories = {
         "linear_two_head": lambda: LinearTwoHead(vocabulary.size),
         "shared_bottom": lambda: SharedBottom(vocabulary.size, len(FEATURE_FIELDS)),
@@ -367,12 +660,6 @@ def run_training(sample_size: int = SAMPLE_ROWS, training_rows: int = 0) -> dict
         ),
     }
     model_results = {}
-
-    def check_unknown_embedding(model: torch.nn.Module) -> None:
-        for embedding in model.modules():
-            if isinstance(embedding, torch.nn.Embedding):
-                if embedding.padding_idx != 0 or torch.any(embedding.weight[0] != 0):
-                    raise AssertionError("Unknown category embedding must stay zero")
 
     click_labels = [row.click for row in splits["test"]]
     joint_labels = [row.joint for row in splits["test"]]
@@ -586,8 +873,12 @@ def run_training(sample_size: int = SAMPLE_ROWS, training_rows: int = 0) -> dict
 
 
 @app.local_entrypoint()
-def main(sample_size: int = SAMPLE_ROWS, learning_curve: bool = False) -> None:
+def main(
+    sample_size: int = SAMPLE_ROWS, learning_curve: bool = False,
+    single_task_control: bool = False,
+) -> None:
     sample = training_sample(sample_size)
+    validate_control_request(sample_size, learning_curve, single_task_control)
     if learning_curve and sample_size != LARGE_SAMPLE_ROWS:
         raise ValueError("Learning curve requires the audited million-row sample")
     audit: dict[str, object] | None = None
@@ -634,7 +925,7 @@ def main(sample_size: int = SAMPLE_ROWS, learning_curve: bool = False) -> None:
         print(f"Saved {CURVE_RESULT_PATH}")
         return
 
-    result = run_training.remote(sample_size)
+    result = run_training.remote(sample_size, 0, single_task_control)
     if audit is not None:
         validate_training_splits(result, audit)
         result["data_audit_sha256"] = hashlib.sha256(audit_bytes).hexdigest()
@@ -644,11 +935,22 @@ def main(sample_size: int = SAMPLE_ROWS, learning_curve: bool = False) -> None:
         name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
         for name in ("train.py", "models.py")
     }
-    sample.result_path.parent.mkdir(exist_ok=True)
-    sample.result_path.write_text(
+    result_path = CONTROL_RESULT_PATH if single_task_control else sample.result_path
+    result_path.parent.mkdir(exist_ok=True)
+    result_path.write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    print(f"Saved {sample.result_path}")
+    print(f"Saved {result_path}")
+    if single_task_control:
+        print(json.dumps(
+            {
+                name: details["aggregate"]["validation_joint"]
+                for name, details in result["models"].items()
+            },
+            indent=2,
+            sort_keys=True,
+        ))
+        return
     if len(sample.seeds) == 1:
         print(json.dumps(result["models"], indent=2, sort_keys=True))
     else:

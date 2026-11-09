@@ -4,6 +4,8 @@ import pytest
 
 from pilot import CATEGORICAL_FEATURES
 from train import (
+    CONTROL_RECIPES,
+    CONTROL_RESULT_PATH,
     CURVE_TRAIN_SIZES,
     LARGE_SAMPLE_ROWS,
     SAMPLE_ROWS,
@@ -17,10 +19,12 @@ from train import (
     fit_vocabulary,
     nested_training_indices,
     parse_impression,
+    should_select_joint_checkpoint,
     split_impressions,
     summarize_metric_runs,
     training_sample,
     validate_curve_result,
+    validate_control_request,
     validate_large_sample_audit,
     validate_training_splits,
 )
@@ -222,3 +226,50 @@ def test_curve_validation_requires_fixed_holdouts_and_sample() -> None:
     result["sample_sha256"] = "unexpected"
     with pytest.raises(ValueError, match="sample hash"):
         validate_curve_result(result, audit, 4)
+
+
+def test_single_task_control_uses_a_separate_five_recipe_configuration() -> None:
+    assert CONTROL_RESULT_PATH.name == "pilot_1m_single_task_control.json"
+    assert set(CONTROL_RECIPES) == {
+        "linear_two_head",
+        "shared_bottom",
+        "mmoe_3_experts",
+        "shared_bottom_joint_only",
+        "direct_joint_mlp",
+    }
+    assert CONTROL_RECIPES["shared_bottom"] == "click_bce_plus_joint_bce"
+    assert CONTROL_RECIPES["shared_bottom_joint_only"] == "joint_bce_only"
+    assert CONTROL_RECIPES["direct_joint_mlp"] == "joint_bce_only"
+
+
+def test_single_task_control_requires_fixed_full_training_split() -> None:
+    validate_control_request(LARGE_SAMPLE_ROWS, False, True)
+    validate_control_request(SAMPLE_ROWS, False, False)
+    with pytest.raises(ValueError, match="audited million-row"):
+        validate_control_request(SAMPLE_ROWS, False, True)
+    with pytest.raises(ValueError, match="audited million-row"):
+        validate_control_request(LARGE_SAMPLE_ROWS, True, True)
+
+
+def test_joint_checkpoint_selection_requires_a_meaningful_improvement() -> None:
+    assert should_select_joint_checkpoint(0.1, float("inf"))
+    assert should_select_joint_checkpoint(0.09998, 0.1)
+    assert not should_select_joint_checkpoint(0.099995, 0.1)
+    assert not should_select_joint_checkpoint(0.1, 0.1)
+
+
+def test_control_metric_summary_keeps_joint_validation_and_supplemental_groups() -> None:
+    metric_runs = [
+        {
+            "train_joint": {"log_loss": 0.1},
+            "validation_joint": {"log_loss": loss, "average_precision": precision},
+            "test_joint": {"log_loss": 0.3},
+        }
+        for loss, precision in ((0.4, 0.2), (0.5, 0.3), (0.6, 0.4))
+    ]
+    summary = summarize_metric_runs(metric_runs)
+    assert summary["validation_joint"]["log_loss"] == pytest.approx(
+        {"mean": 0.5, "sample_sd": 0.1, "min": 0.4, "max": 0.6}
+    )
+    assert summary["validation_joint"]["average_precision"]["mean"] == 0.3
+    assert set(summary) == {"train_joint", "validation_joint", "test_joint"}

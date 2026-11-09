@@ -49,6 +49,26 @@ class SharedBottom(nn.Module):
         )
 
 
+class DirectJoint(nn.Module):
+    """Single-task joint-conversion head over the shared-bottom representation."""
+
+    def __init__(self, vocabulary_size: int, field_count: int) -> None:
+        super().__init__()
+        self.embedding = nn.Embedding(vocabulary_size, 8, padding_idx=0)
+        self.bottom = nn.Sequential(
+            nn.Linear(field_count * 8, 64),
+            nn.ReLU(),
+            nn.Linear(64, 32),
+            nn.ReLU(),
+        )
+        self.joint_head = nn.Linear(32, 1)
+
+    def forward(self, categories: Tensor) -> Tensor:
+        features = self.embedding(categories).flatten(start_dim=1)
+        shared = self.bottom(features)
+        return torch.sigmoid(self.joint_head(shared).squeeze(-1))
+
+
 class MultiGateMixtureOfExperts(nn.Module):
     """Three shared experts with a separate softmax gate for each task."""
 
