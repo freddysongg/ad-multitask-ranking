@@ -4,18 +4,23 @@ import pytest
 
 from pilot import CATEGORICAL_FEATURES
 from train import (
+    CURVE_TRAIN_SIZES,
     LARGE_SAMPLE_ROWS,
     SAMPLE_ROWS,
     SOURCE_REVISION,
+    SUBSET_SEED,
     FEATURE_FIELDS,
     Impression,
     encode_impressions,
     expected_calibration_error,
+    fingerprint_indices,
     fit_vocabulary,
+    nested_training_indices,
     parse_impression,
     split_impressions,
     summarize_metric_runs,
     training_sample,
+    validate_curve_result,
     validate_large_sample_audit,
     validate_training_splits,
 )
@@ -152,3 +157,68 @@ def test_training_must_match_audited_time_split_and_labels() -> None:
     result["splits"]["test"]["joint_positive"] = 0
     with pytest.raises(ValueError, match="test joint_positive"):
         validate_training_splits(result, audit)
+
+
+def test_curve_subsets_are_nested_and_preserve_source_order() -> None:
+    small = nested_training_indices(12, 4, SUBSET_SEED)
+    medium = nested_training_indices(12, 7, SUBSET_SEED)
+    full = nested_training_indices(12, 12, SUBSET_SEED)
+    assert small == sorted(small)
+    assert set(small) < set(medium) < set(full)
+    assert full == list(range(12))
+    assert fingerprint_indices(small) == fingerprint_indices(
+        nested_training_indices(12, 4, SUBSET_SEED)
+    )
+    assert len(fingerprint_indices(small)) == 64
+    with pytest.raises(ValueError, match="invalid"):
+        nested_training_indices(12, 13, SUBSET_SEED)
+    assert CURVE_TRAIN_SIZES[-1] == 699_999
+
+
+def test_curve_vocabulary_uses_only_selected_training_rows() -> None:
+    impressions = [
+        Impression(index, (str(index),) * len(FEATURE_FIELDS), index % 2, 0, "-1")
+        for index in range(12)
+    ]
+    selected = nested_training_indices(12, 4, SUBSET_SEED)
+    vocabulary = fit_vocabulary(impressions[index] for index in selected)
+    withheld = next(index for index in range(12) if index not in selected)
+    encoded, unknown_counts = encode_impressions([impressions[withheld]], vocabulary)
+    assert encoded == [[0] * len(FEATURE_FIELDS)]
+    assert unknown_counts == dict.fromkeys(FEATURE_FIELDS, 1)
+
+
+def test_curve_validation_requires_fixed_holdouts_and_sample() -> None:
+    sample = training_sample(LARGE_SAMPLE_ROWS)
+    audit = {
+        "sample_gzip_sha256": sample.sha256,
+        "split_boundaries_seconds": [10, 20],
+        "conversion_without_click_rows": 0,
+        "splits": {
+            "validation": {"rows": 3, "click": 1, "joint": 1},
+            "test": {"rows": 2, "click": 1, "joint": 1},
+        },
+    }
+    result = {
+        "sample_sha256": sample.sha256,
+        "split_boundaries_seconds": (10, 20),
+        "conversion_without_click_rows": 0,
+        "subset_selection": {
+            "seed": SUBSET_SEED,
+            "train_rows": 4,
+            "index_sha256": "0" * 64,
+        },
+        "splits": {
+            "train": {"rows": 4},
+            "validation": {"rows": 3, "click_positive": 1, "joint_positive": 1},
+            "test": {"rows": 2, "click_positive": 1, "joint_positive": 1},
+        },
+    }
+    validate_curve_result(result, audit, 4)
+    result["splits"]["test"]["joint_positive"] = 0
+    with pytest.raises(ValueError, match="test joint_positive"):
+        validate_curve_result(result, audit, 4)
+    result["splits"]["test"]["joint_positive"] = 1
+    result["sample_sha256"] = "unexpected"
+    with pytest.raises(ValueError, match="sample hash"):
+        validate_curve_result(result, audit, 4)

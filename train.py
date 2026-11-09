@@ -4,6 +4,7 @@ import csv
 import gzip
 import hashlib
 import json
+import random
 import statistics
 import time
 from collections.abc import Callable
@@ -32,6 +33,9 @@ LEARNING_RATE = 0.003
 WEIGHT_DECAY = 0.00001
 RESULT_PATH = Path(__file__).resolve().parent / "results" / "pilot_100k.json"
 LARGE_RESULT_PATH = Path(__file__).resolve().parent / "results" / "pilot_1m_3seeds.json"
+CURVE_RESULT_PATH = Path(__file__).resolve().parent / "results" / "pilot_1m_learning_curve.json"
+CURVE_TRAIN_SIZES = (70_000, 175_000, 350_000, 699_999)
+SUBSET_SEED = 1729
 
 app = modal.App("ad-multitask-ranking-training")
 volume = modal.Volume.from_name("ad-multitask-ranking-data")
@@ -121,6 +125,23 @@ def split_impressions(
     if any(not members for members in splits.values()):
         raise ValueError("Timestamp ties left an empty split")
     return splits, (train_end, validation_end)
+
+
+def nested_training_indices(total_rows: int, size: int, subset_seed: int) -> list[int]:
+    """Select a nested, label-independent training subset in original row order."""
+    if total_rows < 1 or size < 1 or size > total_rows:
+        raise ValueError("Learning-curve training size is invalid")
+    ordering = list(range(total_rows))
+    random.Random(subset_seed).shuffle(ordering)
+    return sorted(ordering[:size])
+
+
+def fingerprint_indices(indices: list[int]) -> str:
+    """Identify the exact ordered rows used for one curve point."""
+    digest = hashlib.sha256()
+    for index in indices:
+        digest.update(index.to_bytes(4, "big"))
+    return digest.hexdigest()
 
 
 def fit_vocabulary(impressions: Iterable[Impression]) -> Vocabulary:
@@ -249,8 +270,37 @@ def validate_training_splits(
                 raise ValueError(f"Training {name} {observed_field} differs from the data audit")
 
 
+def validate_curve_result(
+    result: dict[str, object], audit: dict[str, object], training_rows: int
+) -> None:
+    if result["sample_sha256"] != audit["sample_gzip_sha256"]:
+        raise ValueError("Learning curve sample hash differs from the data audit")
+    if list(result["split_boundaries_seconds"]) != audit["split_boundaries_seconds"]:
+        raise ValueError("Learning curve time boundaries differ from the data audit")
+    if result["conversion_without_click_rows"] != audit["conversion_without_click_rows"]:
+        raise ValueError("Learning curve joint labels differ from the data audit")
+    if result["splits"]["train"]["rows"] != training_rows:
+        raise ValueError("Learning curve training row count differs from the selected size")
+    if result["subset_selection"]["seed"] != SUBSET_SEED:
+        raise ValueError("Learning curve subset seed changed")
+    if result["subset_selection"]["train_rows"] != training_rows:
+        raise ValueError("Learning curve subset metadata differs from the selected size")
+    if len(result["subset_selection"]["index_sha256"]) != 64:
+        raise ValueError("Learning curve subset fingerprint is missing")
+    for name in ("validation", "test"):
+        observed = result["splits"][name]
+        expected = audit["splits"][name]
+        for observed_field, expected_field in (
+            ("rows", "rows"),
+            ("click_positive", "click"),
+            ("joint_positive", "joint"),
+        ):
+            if observed[observed_field] != expected[expected_field]:
+                raise ValueError(f"Learning curve {name} {observed_field} changed")
+
+
 @app.function(image=image, cpu=2.0, memory=8192, timeout=1800, volumes={"/data": volume})
-def run_training(sample_size: int = SAMPLE_ROWS) -> dict[str, object]:
+def run_training(sample_size: int = SAMPLE_ROWS, training_rows: int = 0) -> dict[str, object]:
     import sklearn
     import torch
     from sklearn.metrics import average_precision_score, brier_score_loss, log_loss
@@ -262,6 +312,16 @@ def run_training(sample_size: int = SAMPLE_ROWS) -> dict[str, object]:
     sample = training_sample(sample_size)
     impressions, sample_sha256 = read_sample(sample)
     splits, boundaries = split_impressions(impressions)
+    selected_indices: list[int] = []
+    if training_rows:
+        if sample_size != LARGE_SAMPLE_ROWS:
+            raise ValueError("Learning curve requires the audited million-row sample")
+        if len(splits["train"]) != CURVE_TRAIN_SIZES[-1] or training_rows not in CURVE_TRAIN_SIZES:
+            raise ValueError("Learning-curve training size does not match the audited split")
+        selected_indices = nested_training_indices(
+            len(splits["train"]), training_rows, SUBSET_SEED
+        )
+        splits["train"] = [splits["train"][index] for index in selected_indices]
     vocabulary = fit_vocabulary(splits["train"])
     torch_features = {}
     torch_clicks = {}
@@ -320,6 +380,36 @@ def run_training(sample_size: int = SAMPLE_ROWS) -> dict[str, object]:
     clicked_conversion_labels = [
         splits["test"][index].conversion for index in clicked_positions
     ]
+    curve_labels = {
+        name: {
+            "click": [row.click for row in splits[name]],
+            "joint": [row.joint for row in splits[name]],
+        }
+        for name in ("train", "validation")
+    } if training_rows else {}
+
+    def score_partition(
+        model: torch.nn.Module, split_name: str
+    ) -> dict[str, dict[str, float]]:
+        click_scores: list[float] = []
+        joint_scores: list[float] = []
+        with torch.inference_mode():
+            for start in range(0, len(splits[split_name]), BATCH_SIZE):
+                click_probability, conditional_probability = model(
+                    torch_features[split_name][start : start + BATCH_SIZE]
+                )
+                click_scores.extend(click_probability.tolist())
+                joint_scores.extend(
+                    (click_probability * conditional_probability).tolist()
+                )
+        return {
+            f"{split_name}_click": score_binary(
+                curve_labels[split_name]["click"], click_scores
+            ),
+            f"{split_name}_joint": score_binary(
+                curve_labels[split_name]["joint"], joint_scores
+            ),
+        }
 
     def fit_and_score(
         name: str, build_model: Callable[[], torch.nn.Module], seed: int
@@ -379,7 +469,7 @@ def run_training(sample_size: int = SAMPLE_ROWS) -> dict[str, object]:
         click_scores = click_probability.tolist()
         conditional_scores = conditional_probability.tolist()
         joint_scores = (click_probability * conditional_probability).tolist()
-        return {
+        run_result = {
             "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
             "best_epoch": best_epoch,
             "epochs_ran": epoch,
@@ -392,6 +482,11 @@ def run_training(sample_size: int = SAMPLE_ROWS) -> dict[str, object]:
                 [conditional_scores[index] for index in clicked_positions],
             ),
         }
+        if training_rows:
+            run_result["hit_epoch_cap"] = epoch == MAX_EPOCHS
+            run_result.update(score_partition(model, "train"))
+            run_result.update(score_partition(model, "validation"))
+        return run_result
 
     for name, build_model in model_factories.items():
         runs = {str(seed): fit_and_score(name, build_model, seed) for seed in sample.seeds}
@@ -413,6 +508,22 @@ def run_training(sample_size: int = SAMPLE_ROWS) -> dict[str, object]:
             "runs": runs,
             "aggregate_test": summarize_metric_runs(metric_runs),
         }
+        if training_rows:
+            curve_metric_runs = [
+                {
+                    group: run[group]
+                    for group in (
+                        "train_click",
+                        "train_joint",
+                        "validation_click",
+                        "validation_joint",
+                    )
+                }
+                for run in runs.values()
+            ]
+            model_results[name]["aggregate_curve"] = summarize_metric_runs(
+                curve_metric_runs
+            )
 
     positive_ids = {
         name: {row.conversion_id for row in members if row.joint == 1}
@@ -462,12 +573,23 @@ def run_training(sample_size: int = SAMPLE_ROWS) -> dict[str, object]:
     else:
         result["seeds"] = sample.seeds
         result["seed_scope"] = "model initialization and training order on one fixed sample"
+    if training_rows:
+        result["subset_selection"] = {
+            "seed": SUBSET_SEED,
+            "train_rows": training_rows,
+            "index_sha256": fingerprint_indices(selected_indices),
+            "selected_from_train_rows": CURVE_TRAIN_SIZES[-1],
+            "label_independent": True,
+        }
+        result["test_scope"] = "supplementary exploratory; already viewed in earlier experiments"
     return result
 
 
 @app.local_entrypoint()
-def main(sample_size: int = SAMPLE_ROWS) -> None:
+def main(sample_size: int = SAMPLE_ROWS, learning_curve: bool = False) -> None:
     sample = training_sample(sample_size)
+    if learning_curve and sample_size != LARGE_SAMPLE_ROWS:
+        raise ValueError("Learning curve requires the audited million-row sample")
     audit: dict[str, object] | None = None
     audit_bytes = b""
     if sample_size == LARGE_SAMPLE_ROWS:
@@ -477,6 +599,40 @@ def main(sample_size: int = SAMPLE_ROWS) -> None:
             Path(__file__).with_name("pilot.py").read_bytes()
         ).hexdigest()
         validate_large_sample_audit(audit, sample, sampler_sha256)
+
+    if learning_curve:
+        started = time.perf_counter()
+        points = {}
+        for size in CURVE_TRAIN_SIZES:
+            remote_started = time.perf_counter()
+            point = run_training.remote(sample_size, size)
+            validate_curve_result(point, audit, size)
+            point["remote_call_wall_seconds"] = time.perf_counter() - remote_started
+            points[str(size)] = point
+        result = {
+            "experiment": "nested training size with fixed validation and test slices",
+            "training_sizes": CURVE_TRAIN_SIZES,
+            "subset_seed": SUBSET_SEED,
+            "model_seeds": LARGE_SEEDS,
+            "primary_curve_metrics": ("train_joint", "validation_joint"),
+            "test_scope": "supplementary exploratory; already viewed in earlier experiments",
+            "evaluation_scope": "retrospective on one subsampled Criteo sample",
+            "sample_sha256": sample.sha256,
+            "data_audit_sha256": hashlib.sha256(audit_bytes).hexdigest(),
+            "sampler_code_sha256": audit["sampler_code_sha256"],
+            "source_revision": audit["source_revision"],
+            "points": points,
+            "local_entrypoint_wall_seconds": time.perf_counter() - started,
+            "code_sha256": {
+                name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                for name in ("train.py", "models.py")
+            },
+        }
+        CURVE_RESULT_PATH.write_text(
+            json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        print(f"Saved {CURVE_RESULT_PATH}")
+        return
 
     result = run_training.remote(sample_size)
     if audit is not None:
