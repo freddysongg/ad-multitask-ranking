@@ -1,14 +1,20 @@
 """Check the data audit that runs before the larger Modal experiment."""
 
+from collections import Counter
+
 import pytest
 
 from pilot import (
     CATEGORICAL_FEATURES,
+    ExpansionSpec,
     REQUIRED_FIELDS,
     inspect_sample,
+    original_train_multiset,
     select_sample,
+    select_additional_train_rows,
     summarize_source_validity,
 )
+from train import parse_impression, split_impressions
 
 
 HEADER = list(REQUIRED_FIELDS)
@@ -119,3 +125,58 @@ def test_source_audit_rejects_conversion_outside_window() -> None:
 
     with pytest.raises(ValueError, match="outside the 30-day window"):
         summarize_source_validity(iter([HEADER, row]))
+
+
+def test_original_train_rows_match_rank_split_with_boundary_ties() -> None:
+    timestamps = (0, 1, 2, 3, 4, 5, 7, 7, 8, 9)
+    sample_rows = [source_row(timestamp, uid=f"user-{index}")
+                   for index, timestamp in enumerate(timestamps)]
+    parsed = [parse_impression(dict(zip(HEADER, row))) for row in sample_rows]
+    splits, (train_cutoff, _) = split_impressions(parsed)
+
+    _, retained, total, evaluation_rows, _ = original_train_multiset(
+        iter([HEADER, *sample_rows]), train_cutoff
+    )
+
+    assert train_cutoff == 7
+    assert total == 10
+    assert evaluation_rows == 4
+    assert sum(retained.values()) == len(splits["train"]) == 6
+    assert Counter(parse_impression(dict(zip(HEADER, row))) for row, count in
+                   retained.items() for _ in range(count)) == Counter(splits["train"])
+
+
+def test_additional_sampler_excludes_only_original_row_multiplicities() -> None:
+    first = source_row(0, uid="first")
+    repeated = source_row(1, uid="repeated")
+    third = source_row(2, uid="third")
+    future = source_row(3, uid="future")
+    original = Counter((tuple(first), tuple(repeated), tuple(third)))
+    source = [HEADER, first, repeated, repeated, third, future]
+
+    sampled, summary = select_additional_train_rows(
+        iter(source), original, ExpansionSpec(tuple(HEADER), 3, 1, 43)
+    )
+
+    assert sampled == [repeated]
+    assert summary == {
+        "source_rows_scanned": 5,
+        "eligible_source_train_rows": 4,
+        "eligible_source_rows_excluding_original": 1,
+        "original_train_rows_matched": 3,
+    }
+
+
+def test_additional_sampler_is_deterministic_and_rejects_missing_original() -> None:
+    source = [HEADER, *[source_row(index, uid=f"user-{index}") for index in range(20)]]
+    original = Counter((tuple(source[1]),))
+    spec = ExpansionSpec(tuple(HEADER), 18, 4, 43)
+    first, _ = select_additional_train_rows(iter(source), original, spec)
+    second, _ = select_additional_train_rows(iter(source), original, spec)
+    assert first == second
+    assert all(int(row[0]) < 18 for row in first)
+
+    with pytest.raises(ValueError, match="Not all original training rows"):
+        select_additional_train_rows(
+            iter(source), Counter({("absent",): 1}), ExpansionSpec(tuple(HEADER), 18, 1, 43)
+        )

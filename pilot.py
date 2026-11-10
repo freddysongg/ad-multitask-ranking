@@ -5,11 +5,13 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import random
 import sys
 import tempfile
 import time
 from collections import Counter
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import urlopen
@@ -30,6 +32,9 @@ LARGE_SAMPLE_SIZE = 1_000_000
 LARGE_SAMPLE_PATH = Path("/data/pilot_1m.tsv.gz")
 LARGE_RESULT_PATH = Path(__file__).resolve().parent / "results" / "pilot_1m_data.json"
 SOURCE_AUDIT_PATH = Path(__file__).resolve().parent / "results" / "source_validity_audit.json"
+EXPANSION_RESULT_PATH = Path(__file__).resolve().parent / "results" / "train_3m_sampling.json"
+EXPANDED_TRAIN_ROWS = 3_000_000
+EXPANSION_SEED = 43
 CONVERSION_WINDOW_SECONDS = 30 * 24 * 60 * 60
 CATEGORICAL_FEATURES = ("campaign", *(f"cat{number}" for number in range(1, 10)))
 LABEL_FIELDS = ("click", "conversion", "attribution")
@@ -44,6 +49,14 @@ REQUIRED_FIELDS = (
 
 app = modal.App("ad-multitask-ranking-pilot")
 volume = modal.Volume.from_name("ad-multitask-ranking-data", create_if_missing=True)
+
+
+@dataclass(frozen=True)
+class ExpansionSpec:
+    expected_header: tuple[str, ...]
+    train_cutoff: int
+    additional_rows: int
+    seed: int
 
 
 def validate_source_row(
@@ -227,6 +240,85 @@ def summarize_source_validity(rows: csv.reader) -> dict[str, object]:
     }
 
 
+def original_train_multiset(
+    rows: csv.reader, train_cutoff: int
+) -> tuple[list[str], Counter[tuple[str, ...]], int, int, str]:
+    """Retain the original rank-split train rows, including boundary ties."""
+    header = next(rows)
+    positions = {field: offset for offset, field in enumerate(header)}
+    if set(REQUIRED_FIELDS) - positions.keys():
+        raise ValueError("Original sample is missing required columns")
+    retained: Counter[tuple[str, ...]] = Counter()
+    evaluation_hash = hashlib.sha256()
+    prior_timestamp = -1
+    sample_rows = 0
+    evaluation_rows = 0
+    for sample_rows, row in enumerate(rows, start=1):
+        if len(row) != len(header):
+            raise ValueError(f"Original sample row {sample_rows} has wrong column count")
+        timestamp = int(row[positions["timestamp"]])
+        if timestamp < prior_timestamp:
+            raise ValueError("Original sample is not sorted by impression time")
+        prior_timestamp = timestamp
+        if timestamp < train_cutoff:
+            retained[tuple(row)] += 1
+        else:
+            evaluation_hash.update("\t".join(row).encode("utf-8") + b"\n")
+            evaluation_rows += 1
+    return header, retained, sample_rows, evaluation_rows, evaluation_hash.hexdigest()
+
+
+def select_additional_train_rows(
+    rows: csv.reader,
+    original_train: Counter[tuple[str, ...]],
+    spec: ExpansionSpec,
+) -> tuple[list[list[str]], dict[str, int]]:
+    """Sample earlier source impressions after removing the original train multiset."""
+    if spec.additional_rows < 1:
+        raise ValueError("Additional training row count must be positive")
+    header = next(rows)
+    if tuple(header) != spec.expected_header:
+        raise ValueError("Source and original sample columns differ")
+    positions = {field: offset for offset, field in enumerate(header)}
+    unmatched_original = original_train.copy()
+    sampled: list[list[str]] = []
+    rng = random.Random(spec.seed)
+    eligible_rows = 0
+    candidate_rows = 0
+    matched_original_rows = 0
+    source_rows = 0
+    for source_rows, row in enumerate(rows, start=1):
+        if len(row) != len(header):
+            raise ValueError(f"Source row {source_rows} has wrong column count")
+        _, _, _, timestamp, _, _ = validate_source_row(row, positions, source_rows)
+        if timestamp >= spec.train_cutoff:
+            continue
+        eligible_rows += 1
+        raw_row = tuple(row)
+        if unmatched_original[raw_row]:
+            unmatched_original[raw_row] -= 1
+            matched_original_rows += 1
+            continue
+        candidate_rows += 1
+        if candidate_rows <= spec.additional_rows:
+            sampled.append(row)
+        else:
+            replacement = rng.randrange(candidate_rows)
+            if replacement < spec.additional_rows:
+                sampled[replacement] = row
+    if any(unmatched_original.values()):
+        raise ValueError("Not all original training rows were found in the source")
+    if len(sampled) != spec.additional_rows:
+        raise ValueError(f"Only {len(sampled)} extra rows; expected {spec.additional_rows}")
+    sampled.sort(key=lambda row: int(row[positions["timestamp"]]))
+    return sampled, {
+        "source_rows_scanned": source_rows,
+        "eligible_source_train_rows": eligible_rows,
+        "eligible_source_rows_excluding_original": candidate_rows,
+        "original_train_rows_matched": matched_original_rows,
+    }
+
+
 def inspect_sample(rows: list[list[str]]) -> dict[str, object]:
     """Summarize time splits and categorical features without training a model."""
     header, *sample = rows
@@ -400,12 +492,127 @@ def run_source_validity_audit() -> dict[str, object]:
     return summary
 
 
+@app.function(cpu=1.0, memory=16384, timeout=1800, volumes={"/data": volume})
+def run_train_expansion(
+    train_cutoff: int,
+    original_train_rows: int,
+    expected_sample_sha256: str,
+    expected_source_sha256: str,
+    expected_source_rows: int,
+) -> dict[str, object]:
+    start = time.perf_counter()
+    with LARGE_SAMPLE_PATH.open("rb") as sample_file:
+        sample_sha256 = hashlib.file_digest(sample_file, "sha256").hexdigest()
+    if sample_sha256 != expected_sample_sha256:
+        raise ValueError("Original sample hash differs from the saved audit")
+    with gzip.open(LARGE_SAMPLE_PATH, "rt", encoding="utf-8", newline="") as decoded:
+        header, retained, sample_rows, evaluation_rows, evaluation_sha256 = (
+            original_train_multiset(csv.reader(decoded, delimiter="\t"), train_cutoff)
+        )
+    if sample_rows != LARGE_SAMPLE_SIZE or sum(retained.values()) != original_train_rows:
+        raise ValueError("Original sample split differs from the saved audit")
+
+    source_hash = hashlib.sha256()
+    with tempfile.TemporaryFile() as source_file:
+        with urlopen(SOURCE_URL, timeout=120) as response:
+            while chunk := response.read(1024 * 1024):
+                source_hash.update(chunk)
+                source_file.write(chunk)
+        if source_hash.hexdigest() != expected_source_sha256:
+            raise ValueError("Pinned source bytes differ from the full-source audit")
+        source_file.seek(0)
+        with gzip.GzipFile(fileobj=source_file) as compressed:
+            with io.TextIOWrapper(compressed, encoding="utf-8", newline="") as decoded:
+                additional, scan = select_additional_train_rows(
+                    csv.reader(decoded, delimiter="\t"),
+                    retained,
+                    ExpansionSpec(
+                        tuple(header), train_cutoff,
+                        EXPANDED_TRAIN_ROWS - original_train_rows, EXPANSION_SEED,
+                    ),
+                )
+    if scan["source_rows_scanned"] != expected_source_rows:
+        raise ValueError("Pinned source row count differs from the full-source audit")
+
+    temporary_fd, temporary_name = tempfile.mkstemp(
+        prefix=".train_extra_", suffix=".tsv.gz", dir="/data"
+    )
+    os.close(temporary_fd)
+    temporary_path = Path(temporary_name)
+    try:
+        with temporary_path.open("wb") as destination:
+            with gzip.GzipFile(filename="", fileobj=destination, mode="wb", mtime=0) as compressed:
+                with io.TextIOWrapper(compressed, encoding="utf-8", newline="") as encoded:
+                    writer = csv.writer(encoded, delimiter="\t", lineterminator="\n")
+                    writer.writerow(header)
+                    writer.writerows(additional)
+        with temporary_path.open("rb") as extra_file:
+            additional_sha256 = hashlib.file_digest(extra_file, "sha256").hexdigest()
+        output_path = Path("/data") / (
+            f"train_extra_{len(additional)}_seed_{EXPANSION_SEED}_"
+            f"{additional_sha256[:16]}.tsv.gz"
+        )
+        if output_path.exists():
+            with output_path.open("rb") as existing_file:
+                if hashlib.file_digest(existing_file, "sha256").hexdigest() != additional_sha256:
+                    raise ValueError("Existing training artifact has different bytes")
+        else:
+            os.replace(temporary_path, output_path)
+        volume.commit()
+    finally:
+        temporary_path.unlink(missing_ok=True)
+
+    return {
+        **scan,
+        "source_url": SOURCE_URL,
+        "source_revision": SOURCE_REVISION,
+        "source_gzip_sha256": source_hash.hexdigest(),
+        "original_sample_volume_path": str(LARGE_SAMPLE_PATH),
+        "original_sample_gzip_sha256": sample_sha256,
+        "original_sample_rows": sample_rows,
+        "original_train_rows": original_train_rows,
+        "original_evaluation_rows": evaluation_rows,
+        "original_evaluation_rows_sha256": evaluation_sha256,
+        "train_cutoff_seconds": train_cutoff,
+        "additional_train_rows": len(additional),
+        "expanded_train_rows": original_train_rows + len(additional),
+        "additional_train_seed": EXPANSION_SEED,
+        "additional_train_volume_path": str(output_path),
+        "additional_train_gzip_sha256": additional_sha256,
+        "additional_train_gzip_bytes": output_path.stat().st_size,
+        "feature_inputs": list(CATEGORICAL_FEATURES),
+        "label_definition": "click * conversion within 30 days of impression",
+        "evaluation_scope": "retrospective fixed validation and test rows from original sample",
+        "sampled_utc": datetime.now(timezone.utc).isoformat(),
+        "sampling_elapsed_seconds": time.perf_counter() - start,
+    }
+
+
 @app.local_entrypoint()
 def audit() -> None:
     summary = run_source_validity_audit.remote()
     summary["audit_code_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     SOURCE_AUDIT_PATH.parent.mkdir(parents=True, exist_ok=True)
     SOURCE_AUDIT_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(summary, indent=2, sort_keys=True))
+
+
+@app.local_entrypoint()
+def expand_train() -> None:
+    sample_audit = json.loads(LARGE_RESULT_PATH.read_text())
+    source_audit = json.loads(SOURCE_AUDIT_PATH.read_text())
+    if sample_audit["source_revision"] != source_audit["source_revision"]:
+        raise ValueError("Original sample and source audit use different source revisions")
+    summary = run_train_expansion.remote(
+        sample_audit["split_boundaries_seconds"][0],
+        sample_audit["splits"]["train"]["rows"],
+        sample_audit["sample_gzip_sha256"],
+        source_audit["source_gzip_sha256"],
+        source_audit["source_rows"],
+    )
+    summary["split_boundaries_seconds"] = sample_audit["split_boundaries_seconds"]
+    summary["sampling_code_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    EXPANSION_RESULT_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
     print(json.dumps(summary, indent=2, sort_keys=True))
 
 
