@@ -1,0 +1,154 @@
+{
+  "audited_utc": "2026-11-10T17:44:58.085101+00:00",
+  "code_sha256": "a6190efa4ce137c3f42975f22ba7985c7ac7729ec7a328f7849ca09103e61812",
+  "conversion_timestamp_scope": "event time, not evidence of log ingestion or model-training availability",
+  "conversion_window_seconds": 2592000,
+  "cost": {
+    "actual_billing_verified": false,
+    "cpu_cores_requested": 1.0,
+    "estimate_scope": "requested CPU and memory times remote function wall time; actual billing unverified",
+    "memory_mib_requested": 4096,
+    "observed_requested_compute_usd": 0.0005527606676643401,
+    "plot_memory_mib_requested": 1024,
+    "plot_timeout_seconds": 300,
+    "plot_wall_seconds": 1.0385850410000002,
+    "pricing_url": "https://modal.com/pricing",
+    "timeout_seconds": 1800,
+    "worst_requested_compute_usd": 0.044160000000000005
+  },
+  "counts": {
+    "expanded_train": {
+      "click_positive": 1075942,
+      "joint_positive": 147358,
+      "positive_conversion_at_or_after_test_start": 29881,
+      "positive_conversion_at_or_after_validation_start": 46851,
+      "positive_delay_buckets": {
+        "14_to_30_days": 30278,
+        "1_to_7_days": 41154,
+        "7_to_14_days": 24522,
+        "under_1_day": 51404
+      },
+      "rows": 3000000,
+      "window_mature_by_test_start": 0,
+      "window_mature_by_validation_start": 0
+    },
+    "extra_train": {
+      "click_positive": 825088,
+      "joint_positive": 112700,
+      "positive_conversion_at_or_after_test_start": 22900,
+      "positive_conversion_at_or_after_validation_start": 35937,
+      "positive_delay_buckets": {
+        "14_to_30_days": 23294,
+        "1_to_7_days": 31383,
+        "7_to_14_days": 18774,
+        "under_1_day": 39249
+      },
+      "rows": 2300001,
+      "window_mature_by_test_start": 0,
+      "window_mature_by_validation_start": 0
+    },
+    "original_sample": {
+      "test": {
+        "click_positive": 54835,
+        "joint_positive": 7243,
+        "positive_conversion_at_or_after_test_start": 7243,
+        "positive_conversion_at_or_after_validation_start": 7243,
+        "positive_delay_buckets": {
+          "14_to_30_days": 1476,
+          "1_to_7_days": 2139,
+          "7_to_14_days": 1124,
+          "under_1_day": 2504
+        },
+        "rows": 150000,
+        "window_mature_by_test_start": 0,
+        "window_mature_by_validation_start": 0
+      },
+      "train": {
+        "click_positive": 250854,
+        "joint_positive": 34658,
+        "positive_conversion_at_or_after_test_start": 6981,
+        "positive_conversion_at_or_after_validation_start": 10914,
+        "positive_delay_buckets": {
+          "14_to_30_days": 6984,
+          "1_to_7_days": 9771,
+          "7_to_14_days": 5748,
+          "under_1_day": 12155
+        },
+        "rows": 699999,
+        "window_mature_by_test_start": 0,
+        "window_mature_by_validation_start": 0
+      },
+      "validation": {
+        "click_positive": 55514,
+        "joint_positive": 7217,
+        "positive_conversion_at_or_after_test_start": 4221,
+        "positive_conversion_at_or_after_validation_start": 7217,
+        "positive_delay_buckets": {
+          "14_to_30_days": 1503,
+          "1_to_7_days": 2019,
+          "7_to_14_days": 1254,
+          "under_1_day": 2441
+        },
+        "rows": 150001,
+        "window_mature_by_test_start": 0,
+        "window_mature_by_validation_start": 0
+      }
+    },
+    "process_peak_rss_mib": 60.96875,
+    "remote_wall_seconds": 24.424456089,
+    "validation": {
+      "click_positive": 55514,
+      "joint_positive": 7217,
+      "positive_conversion_at_or_after_test_start": 4221,
+      "positive_conversion_at_or_after_validation_start": 7217,
+      "positive_delay_buckets": {
+        "14_to_30_days": 1503,
+        "1_to_7_days": 2019,
+        "7_to_14_days": 1254,
+        "under_1_day": 2441
+      },
+      "rows": 150001,
+      "window_mature_by_test_start": 0,
+      "window_mature_by_validation_start": 0
+    }
+  },
+  "extra_train_gzip_sha256": "7cd5ac3b5ce72ff46f46a26470653979e042cfe7edfa32a3a1518b714d401ef4",
+  "feature_evidence": "Criteo describes cat1-cat9 as display context; no per-field as-of logs are supplied",
+  "feature_inputs": [
+    "campaign",
+    "cat1",
+    "cat2",
+    "cat3",
+    "cat4",
+    "cat5",
+    "cat6",
+    "cat7",
+    "cat8",
+    "cat9"
+  ],
+  "input_audit_sha256": {
+    "pilot_1m_data.json": "9ce11a9c849bc8d92ae7352aff01e97fd089fb6e82db50836ac8a55d8ec836d8",
+    "source_validity_audit.json": "e50877658e24db8538bdf491a08cc2c0584e81dc05cecf013a6045a2540195b9",
+    "spike_manifest.json": "e81caaee366216a7e165ddbca435d7b8b5c629c503d9e2fb1467d5fea7e75382",
+    "train_3m_sampling.json": "66c5167875fe3bd1acdad34279ece098affc7c24deeeb912ec962bc0f0cc9e10"
+  },
+  "negative_label_completeness": "publisher-defined 30-day label; no independent negative-row observation cutoff",
+  "positive_delay_scope": "observed positive timestamps only; does not prove negative follow-up",
+  "sample_gzip_sha256": "175d5ec4018b840a3048783acd347879984b1f7e0e3e6d89319744889b09a2b5",
+  "scope": "retrospective impression-time split, not live walk-forward training",
+  "source_description_url": "https://ailab.criteo.com/criteo-attribution-modeling-bidding-dataset/",
+  "source_gzip_sha256": "94ac7a465564349bc7ba008602211d5990a3c53cc133abc0aadef61ea2391a98",
+  "source_max_conversion_time_seconds": 5262888,
+  "source_max_impression_time_seconds": 2671199,
+  "source_positive_delay_seconds": {
+    "max": 2591997,
+    "min": 1
+  },
+  "source_revision": "904188a63cbad78bee43cd26ff5ee4ac77903986",
+  "source_rows": 16468027,
+  "split_boundaries_seconds": [
+    1848783,
+    2269327
+  ],
+  "vocabulary_evidence": "pinned spike.py fits vocabulary on train only; archived code hash verified"
+}
