@@ -1,0 +1,307 @@
+{
+  "actual_billing_verified": false,
+  "arms": [
+    "linear_two_head",
+    "shared_bottom",
+    "mmoe_3_experts",
+    "direct_joint_mlp"
+  ],
+  "criterion": {
+    "definition": "MMoE mean test joint AP above both controls and mean test joint LogLoss no worse than either",
+    "met": false,
+    "pairwise": {
+      "direct_joint_mlp": {
+        "joint_ap_higher": false,
+        "joint_log_loss_no_worse": true,
+        "mean_joint_ap_delta": -0.0001572492176050988,
+        "mean_joint_log_loss_delta": -5.0309845104345996e-05
+      },
+      "shared_bottom": {
+        "joint_ap_higher": false,
+        "joint_log_loss_no_worse": true,
+        "mean_joint_ap_delta": -0.0013776779265320671,
+        "mean_joint_log_loss_delta": -0.00023155751004927394
+      }
+    },
+    "status": "not_met"
+  },
+  "event_time_maturity": {
+    "train_end_plus_horizon_seconds": 1209600,
+    "train_mature_by_validation_start": true,
+    "validation_end_plus_horizon_seconds": 2246400,
+    "validation_mature_by_test_start": true
+  },
+  "label": "joint7 = click == 1 and conversion_timestamp >= 0 and 0 <= conversion_timestamp - timestamp <= 604800",
+  "label_semantics": "conversion within seven days after impression; click time unavailable",
+  "limits": [
+    "No ingestion timestamps; event-time gaps do not establish actual label arrival times.",
+    "Publisher-defined negative labels and attribution remain unverified.",
+    "Conversion horizon is measured after impression, not after click; click timestamp is unavailable.",
+    "Logged impressions only; no unshown-ad candidates or online lift.",
+    "Full source is transient on Modal; test TSV remains on Modal Volume, not in this repository."
+  ],
+  "paired_mmoe_minus_control": {
+    "direct_joint_mlp": {
+      "joint_average_precision": [
+        0.0008153099806844644,
+        0.0005746169315486438,
+        -0.0018616745650484878
+      ],
+      "joint_log_loss": [
+        0.00032371247596554853,
+        -0.0010411809205587708,
+        0.0005665389092801842
+      ],
+      "top_1_percent_captured": [
+        -13,
+        16,
+        -39
+      ],
+      "top_5_percent_captured": [
+        8,
+        116,
+        14
+      ]
+    },
+    "linear_two_head": {
+      "joint_average_precision": [
+        -0.004737551196076661,
+        -0.0062033605450697304,
+        -0.007271097191254461
+      ],
+      "joint_log_loss": [
+        0.0004539756914842402,
+        0.00030927692358656556,
+        0.0009945453645289898
+      ],
+      "top_1_percent_captured": [
+        -67,
+        -38,
+        -64
+      ],
+      "top_5_percent_captured": [
+        -82,
+        -8,
+        -71
+      ]
+    },
+    "shared_bottom": {
+      "joint_average_precision": [
+        -0.001224192139944652,
+        -0.003236301485121107,
+        0.00032745984546950213
+      ],
+      "joint_log_loss": [
+        -7.854807759929971e-05,
+        -0.0003914157060466439,
+        -0.00022470874650186434
+      ],
+      "top_1_percent_captured": [
+        -38,
+        -14,
+        -22
+      ],
+      "top_5_percent_captured": [
+        -92,
+        28,
+        66
+      ]
+    }
+  },
+  "provenance": {
+    "archive_index_sha256": "1c153e40ed390b6f20eb3bba701716fdf2b5da6fd579749fb39b3d45b48b390c",
+    "archive_manifest_sha256": "d559749594566e5442b1980ecae1853c3818ecf29b6d2952098b9c53181b4a41",
+    "archive_summary_sha256": "58de313153b32f5cfd53ffaf72caf42989a3780065b1d936789dd87ce4b0419b",
+    "config_sha256": "145db93ec9eb5e5e28da80d9f928c31f1e18665a59db5255c594b27790517952",
+    "data_manifest_sha256": "1b7bcdd4529b14011d94c15058b4a81c3291fc69179d35164cb6695f0c03d80a",
+    "fresh_test_gzip_sha256": "b016bbc5f5652f4c9c706fc1ca72ba001c834b9600fc4465c186dfe140a2e3f4",
+    "fresh_test_source_ordinals_sha256": "80feb27a27adaac0441ebb2e632c4b2bcf41b169c07955012eed9e59a18d187c",
+    "invalidated_probe_config_sha256": [
+      "914653a9313b325d56327aba1596b3577703c66355ccc19c79da902ff767414f",
+      "6d2d8f113915fc5a668c227495927cab3d7951f90f2c6e98fe1105a8e3a54ad7"
+    ],
+    "source_gzip_sha256": "94ac7a465564349bc7ba008602211d5990a3c53cc133abc0aadef61ea2391a98"
+  },
+  "requested_resource_timeout_estimate_usd_all_runs": 1.8990719999999999,
+  "resource_request": {
+    "cpu_cores": 2.0,
+    "memory_mib": 8192,
+    "timeout_seconds": 3600
+  },
+  "scope": "fresh source-ordinal-disjoint logged impressions; descriptive offline comparison",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test": {
+    "click_positive_rows": 182902,
+    "joint7_positive_rows": 15298,
+    "rows": 500000,
+    "top_1_percent_k": 5000,
+    "top_5_percent_k": 25000
+  },
+  "uncertainty": "three training seeds on one fixed fresh test; no confidence interval or online lift",
+  "variants": {
+    "direct_joint_mlp": {
+      "click_average_precision": null,
+      "click_log_loss": null,
+      "joint_average_precision": [
+        0.207194926926993,
+        0.2057104183164782,
+        0.20547973332264724
+      ],
+      "joint_brier_score": [
+        0.02664853509678807,
+        0.02671127523070636,
+        0.0267188231295954
+      ],
+      "joint_ece_10_bins": [
+        0.0025023507268548133,
+        0.0037936456819486577,
+        0.0015284677227913636
+      ],
+      "joint_log_loss": [
+        0.10988178088200297,
+        0.11102745511265685,
+        0.11023623523585371
+      ],
+      "top_1_percent_captured": [
+        1965,
+        1950,
+        1943
+      ],
+      "top_5_percent_captured": [
+        5652,
+        5602,
+        5621
+      ]
+    },
+    "linear_two_head": {
+      "click_average_precision": [
+        0.5445088498555767,
+        0.5441280366078121,
+        0.5430424177188141
+      ],
+      "click_log_loss": [
+        0.6110666814813394,
+        0.6114502925574083,
+        0.612253650687497
+      ],
+      "joint_average_precision": [
+        0.21274778810375414,
+        0.21248839579309658,
+        0.2108891559488532
+      ],
+      "joint_brier_score": [
+        0.026591863396334424,
+        0.026578420901305078,
+        0.026608021687560362
+      ],
+      "joint_ece_10_bins": [
+        0.0019700027741800293,
+        0.0015673509921855292,
+        0.0017661067062349173
+      ],
+      "joint_log_loss": [
+        0.10975151766648428,
+        0.10967699726851152,
+        0.10980822878060491
+      ],
+      "top_1_percent_captured": [
+        2019,
+        2004,
+        1968
+      ],
+      "top_5_percent_captured": [
+        5742,
+        5726,
+        5706
+      ]
+    },
+    "mmoe_3_experts": {
+      "click_average_precision": [
+        0.548548998017379,
+        0.5465368797607185,
+        0.5440426275068235
+      ],
+      "click_log_loss": [
+        0.6106694731213346,
+        0.610452090682884,
+        0.6113747691086889
+      ],
+      "joint_average_precision": [
+        0.20801023690767748,
+        0.20628503524802685,
+        0.20361805875759875
+      ],
+      "joint_brier_score": [
+        0.026652452530742263,
+        0.026638114237957106,
+        0.026715174903071858
+      ],
+      "joint_ece_10_bins": [
+        0.004082688842844247,
+        0.0017597933170406903,
+        0.001504352498365639
+      ],
+      "joint_log_loss": [
+        0.11020549335796852,
+        0.10998627419209808,
+        0.1108027741451339
+      ],
+      "top_1_percent_captured": [
+        1952,
+        1966,
+        1904
+      ],
+      "top_5_percent_captured": [
+        5660,
+        5718,
+        5635
+      ]
+    },
+    "shared_bottom": {
+      "click_average_precision": [
+        0.5472977506190061,
+        0.5475928137730391,
+        0.5463060949039266
+      ],
+      "click_log_loss": [
+        0.6100598299980394,
+        0.61162755221801,
+        0.6108549788513783
+      ],
+      "joint_average_precision": [
+        0.20923442904762213,
+        0.20952133673314796,
+        0.20329059891212925
+      ],
+      "joint_brier_score": [
+        0.026588929372940627,
+        0.026617495966261277,
+        0.026731955016959418
+      ],
+      "joint_ece_10_bins": [
+        0.0028502831613008164,
+        0.002964712005427307,
+        0.00121365482474053
+      ],
+      "joint_log_loss": [
+        0.11028404143556782,
+        0.11037768989814473,
+        0.11102748289163576
+      ],
+      "top_1_percent_captured": [
+        1990,
+        1980,
+        1926
+      ],
+      "top_5_percent_captured": [
+        5752,
+        5690,
+        5569
+      ]
+    }
+  }
+}

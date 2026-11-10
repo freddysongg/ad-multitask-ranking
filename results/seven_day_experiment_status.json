@@ -1,0 +1,16 @@
+{
+  "actual_billing_verified": false,
+  "artifact_integrity": "verified",
+  "completed_count": 12,
+  "config_sha256": "145db93ec9eb5e5e28da80d9f928c31f1e18665a59db5255c594b27790517952",
+  "estimate_scope": "requested CPU and memory, excludes startup idle storage and egress",
+  "estimated_requested_compute_usd": 0.0014847096482828405,
+  "estimated_timeout_usd_all_twelve": 1.8990719999999999,
+  "invocation_utc": "2026-11-10T18:47:14.370363+00:00",
+  "modal_task_id": "ta-01M73C4E8PB0W6Y1G5YFBYH8HR",
+  "process_peak_rss_mib": 2045.171875,
+  "remote_wall_seconds": 33.77410482900001,
+  "status": "complete",
+  "validation_checkpoint": "selected_and_reproduced",
+  "volume_path": "/data/seven_day_experiment/145db93ec9eb5e5e"
+}
