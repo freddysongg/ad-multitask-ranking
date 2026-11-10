@@ -64,6 +64,8 @@ class Impression:
     click: int
     conversion: int
     conversion_id: str
+    uid: str = ""
+    conversion_timestamp: int = -1
 
     @property
     def joint(self) -> int:
@@ -113,6 +115,8 @@ def parse_impression(row: dict[str, str]) -> Impression:
         click=click,
         conversion=conversion,
         conversion_id=row["conversion_id"],
+        uid=row["uid"],
+        conversion_timestamp=int(row["conversion_timestamp"]),
     )
 
 
@@ -246,7 +250,10 @@ def read_sample(sample: TrainingSample) -> tuple[list[Impression], str]:
         raise ValueError(f"Unexpected pilot sample SHA256: {sample_sha256}")
     with gzip.open(sample.path, "rt", encoding="utf-8", newline="") as sample_file:
         reader = csv.DictReader(sample_file, delimiter="\t")
-        required = {"timestamp", "click", "conversion", "conversion_id", *FEATURE_FIELDS}
+        required = {
+            "timestamp", "click", "conversion", "conversion_id", "uid",
+            "conversion_timestamp", *FEATURE_FIELDS,
+        }
         if reader.fieldnames is None or not required.issubset(reader.fieldnames):
             raise ValueError("Pilot sample is missing required fields")
         impressions = [parse_impression(row) for row in reader]

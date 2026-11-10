@@ -1,5 +1,9 @@
 """Checks for the lightweight, leakage-sensitive preparation code."""
 
+import csv
+import gzip
+import hashlib
+
 import pytest
 
 from pilot import CATEGORICAL_FEATURES
@@ -13,12 +17,14 @@ from train import (
     SUBSET_SEED,
     FEATURE_FIELDS,
     Impression,
+    TrainingSample,
     encode_impressions,
     expected_calibration_error,
     fingerprint_indices,
     fit_vocabulary,
     nested_training_indices,
     parse_impression,
+    read_sample,
     should_select_joint_checkpoint,
     split_impressions,
     summarize_metric_runs,
@@ -41,6 +47,8 @@ def test_joint_target_requires_both_click_and_conversion() -> None:
             "click": "0",
             "conversion": "1",
             "conversion_id": "42",
+            "uid": "user-42",
+            "conversion_timestamp": "20",
             **dict.fromkeys(FEATURE_FIELDS, "category"),
         }
     )
@@ -52,9 +60,32 @@ def test_joint_target_requires_both_click_and_conversion() -> None:
                 "click": "2",
                 "conversion": "0",
                 "conversion_id": "42",
+                "uid": "user-42",
+                "conversion_timestamp": "-1",
                 **dict.fromkeys(FEATURE_FIELDS, "category"),
             }
         )
+
+
+@pytest.mark.parametrize("missing_field", ["uid", "conversion_timestamp"])
+def test_read_sample_rejects_missing_parser_fields_with_valid_hash(
+    tmp_path, missing_field: str
+) -> None:
+    sample_path = tmp_path / "missing_field.tsv.gz"
+    header = [
+        "timestamp", "uid", "click", "conversion", "conversion_timestamp",
+        "conversion_id", *FEATURE_FIELDS,
+    ]
+    header.remove(missing_field)
+    with gzip.open(sample_path, "wt", encoding="utf-8", newline="") as output:
+        writer = csv.writer(output, delimiter="\t", lineterminator="\n")
+        writer.writerow(header)
+        writer.writerow(["0"] * len(header))
+    with sample_path.open("rb") as compressed:
+        sample_sha256 = hashlib.file_digest(compressed, "sha256").hexdigest()
+    sample = TrainingSample(sample_path, sample_sha256, 1, (42,), tmp_path / "unused.json")
+    with pytest.raises(ValueError, match="missing required fields"):
+        read_sample(sample)
 
 
 def test_time_split_and_train_only_vocabulary() -> None:
