@@ -1,0 +1,86 @@
+{
+  "config": {
+    "ablation_manifest_sha256": "be6f60abee1b8556da9da0abff9011b68aeb82fa27b85ea7f76d6045a9713d7a",
+    "actual_billing_verified": false,
+    "additional_train_gzip_sha256": "7cd5ac3b5ce72ff46f46a26470653979e042cfe7edfa32a3a1518b714d401ef4",
+    "arms": [
+      "mmoe_click_weight_0p25",
+      "mmoe_click_weight_1",
+      "direct_joint_mlp"
+    ],
+    "checkpoint_selection": "minimum validation joint BCE (LogLoss)",
+    "code_sha256": {
+      "click_loss_ablation.py": "cd0c305d9e83ca8c42bc9484f02160dbeeaea9a4d699210ee4bec85f25f0017f",
+      "evaluate_holdout.py": "2d5c66d3ae32aff6628705b986a76ade00c9cce16a2770a54eb7d2b287f7bded",
+      "holdout.py": "c799b7bf783c4a1bbb48debac905341f4b8c1cf657d28c5b46984c13ad169f43",
+      "models.py": "963c964a33eae6bf1e073d181f32c781253168676e4f9a6c339f4cdeae2eb009",
+      "pilot.py": "5a9f9dffc9818ccd6801db5083d2cdaee325632d58f58c08d079a05f06d560a4",
+      "spike.py": "14de35252b577059783def8409b48b55e1dded083053c1547a416032abff56bc",
+      "train.py": "b55dc2fddc9e1717cf81d738a1a5d1a31a36faa2105e6dfee8369f4df2b933c3"
+    },
+    "estimated_max_requested_resource_compute_usd": 4.055004,
+    "experiment": "locked same-period unused-row holdout",
+    "features": [
+      "campaign",
+      "cat1",
+      "cat2",
+      "cat3",
+      "cat4",
+      "cat5",
+      "cat6",
+      "cat7",
+      "cat8",
+      "cat9"
+    ],
+    "holdout_gzip_sha256": "d4b40520f26528e230dcaa82357211addf7ddffbfc8658a60a01f7192abd4700",
+    "holdout_manifest_sha256": "5cec292d10dd8cc4b6db8019faf28749b58e017c2b72e42f7d67523389b3f550",
+    "holdout_ordered_ordinals_sha256": "997dc8693a653df484e93da10c2b450aed0cc64760bfdac079581e0528b52c9e",
+    "holdout_rows": 500000,
+    "hyperparameters": {
+      "batch_size": 1024,
+      "embedding_dimension": 8,
+      "learning_rate": 0.003,
+      "max_epochs": 12,
+      "mmoe_expert_width": 32,
+      "mmoe_experts": 3,
+      "patience": 3,
+      "shared_bottom_widths": [
+        64,
+        32
+      ],
+      "weight_decay": 1e-05
+    },
+    "original_evaluation_rows_sha256": "1fa3a8c02501ee89baa9bfc0ec8eb29c51b63a05deb5914e9ccd68ca65f0db52",
+    "original_sample_gzip_sha256": "175d5ec4018b840a3048783acd347879984b1f7e0e3e6d89319744889b09a2b5",
+    "packages": {
+      "python": "3.11.12",
+      "scikit_learn": "1.9.1",
+      "torch": "2.15.0+cpu"
+    },
+    "predeclared_guardrail": "mean joint LogLoss no worse than either control",
+    "predeclared_primary": "mean joint average_precision over paired seeds; MMoE click weight 0.25 vs weight 1 and direct joint",
+    "reproduction_tolerance": 1e-06,
+    "resources": {
+      "cpu_cores_requested": 2.0,
+      "function_timeout_seconds": 7200,
+      "memory_mib_requested": 16384
+    },
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "source_gzip_sha256": "94ac7a465564349bc7ba008602211d5990a3c53cc133abc0aadef61ea2391a98",
+    "source_revision": "904188a63cbad78bee43cd26ff5ee4ac77903986",
+    "spike_manifest_sha256": "e81caaee366216a7e165ddbca435d7b8b5c629c503d9e2fb1467d5fea7e75382",
+    "split_boundaries_seconds": [
+      1848783,
+      2269327
+    ],
+    "training_rows": 3000000,
+    "validation_rows": 150001
+  },
+  "config_sha256": "6f8701a2f11a5e77896d3079e821d01dea19efafcad069e80141a8d0bac1fa49",
+  "created_utc": "2026-11-10T06:10:34.142199+00:00",
+  "scope": "unused late-window rows from the pinned source, not future traffic"
+}

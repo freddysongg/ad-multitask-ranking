@@ -1,0 +1,50 @@
+{
+  "arm": "direct_joint_mlp",
+  "best_epoch": 4,
+  "config_sha256": "6f8701a2f11a5e77896d3079e821d01dea19efafcad069e80141a8d0bac1fa49",
+  "epochs_ran": 7,
+  "estimated_compute_scope": "requested resources through metric calculation, excluding artifact writes and volume commit",
+  "estimated_compute_usd_before_archive": 0.008535860560803727,
+  "holdout_click": null,
+  "holdout_gzip_sha256": "d4b40520f26528e230dcaa82357211addf7ddffbfc8658a60a01f7192abd4700",
+  "holdout_joint": {
+    "average_precision": 0.27991349495425755,
+    "brier_score": 0.040384274130555266,
+    "ece_10_bins": 0.002108772968395613,
+    "log_loss": 0.15385856412931026
+  },
+  "holdout_manifest_sha256": "5cec292d10dd8cc4b6db8019faf28749b58e017c2b72e42f7d67523389b3f550",
+  "holdout_rows": 500000,
+  "process_peak_rss_mib_at_run_end": 5709.8359375,
+  "remote_wall_seconds_before_archive": 138.29974985100012,
+  "run_wall_seconds": 57.65945570100007,
+  "seed": 44,
+  "top_k": {
+    "1_percent": {
+      "k": 5000,
+      "lift_vs_prevalence": 10.559713634884476,
+      "positives_captured": 2596,
+      "precision": 0.5192,
+      "recall": 0.10559713634884478
+    },
+    "5_percent": {
+      "k": 25000,
+      "lift_vs_prevalence": 6.695411649853563,
+      "positives_captured": 8230,
+      "precision": 0.3292,
+      "recall": 0.33477058249267816
+    }
+  },
+  "training_rows": 3000000,
+  "training_seconds": 56.58136407899997,
+  "validation_reproduction": {
+    "best_epoch": 4,
+    "maximum_absolute_click_difference": 0.0,
+    "maximum_absolute_joint_difference": 0.0,
+    "reference_metrics_sha256": "ebe834149f9724929cb8259b1e0c886730b41dc2b41fdfbbf946864389084af5",
+    "reference_predictions_sha256": "477c386a0cb6bf9b1481a0ad5c9ef43eb13a6cb0ec190c8b666a512bf35c5750",
+    "tolerance": 1e-06,
+    "validation_rows": 150001
+  },
+  "validation_rows": 150001
+}

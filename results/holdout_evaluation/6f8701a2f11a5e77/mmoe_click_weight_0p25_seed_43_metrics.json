@@ -1,0 +1,55 @@
+{
+  "arm": "mmoe_click_weight_0p25",
+  "best_epoch": 12,
+  "config_sha256": "6f8701a2f11a5e77896d3079e821d01dea19efafcad069e80141a8d0bac1fa49",
+  "epochs_ran": 12,
+  "estimated_compute_scope": "requested resources through metric calculation, excluding artifact writes and volume commit",
+  "estimated_compute_usd_before_archive": 0.0168956936795958,
+  "holdout_click": {
+    "average_precision": 0.5647102221120761,
+    "brier_score": 0.20710726626250348,
+    "ece_10_bins": 0.0030319647875279186,
+    "log_loss": 0.6013467998570601
+  },
+  "holdout_gzip_sha256": "d4b40520f26528e230dcaa82357211addf7ddffbfc8658a60a01f7192abd4700",
+  "holdout_joint": {
+    "average_precision": 0.2825482954881084,
+    "brier_score": 0.04028857813100055,
+    "ece_10_bins": 0.0009657659455989777,
+    "log_loss": 0.15330866528682946
+  },
+  "holdout_manifest_sha256": "5cec292d10dd8cc4b6db8019faf28749b58e017c2b72e42f7d67523389b3f550",
+  "holdout_rows": 500000,
+  "process_peak_rss_mib_at_run_end": 5612.640625,
+  "remote_wall_seconds_before_archive": 273.747467265,
+  "run_wall_seconds": 183.50392875700004,
+  "seed": 43,
+  "top_k": {
+    "1_percent": {
+      "k": 5000,
+      "lift_vs_prevalence": 10.506833712984053,
+      "positives_captured": 2583,
+      "precision": 0.5166,
+      "recall": 0.10506833712984055
+    },
+    "5_percent": {
+      "k": 25000,
+      "lift_vs_prevalence": 6.775138301334201,
+      "positives_captured": 8328,
+      "precision": 0.33312,
+      "recall": 0.3387569150667101
+    }
+  },
+  "training_rows": 3000000,
+  "training_seconds": 182.18803179000003,
+  "validation_reproduction": {
+    "best_epoch": 12,
+    "maximum_absolute_click_difference": 0.0,
+    "maximum_absolute_joint_difference": 0.0,
+    "reference_metrics_sha256": "94f19fbe0b3b2643a550c4a86002d36796ec4e2966bebcf4fa544dae760c82b3",
+    "reference_predictions_sha256": "7bbacffda2b2444853dce194264db4e9e8d8bc9da2998b63e5f5cae9973f2b8c",
+    "tolerance": 1e-06,
+    "validation_rows": 150001
+  },
+  "validation_rows": 150001
+}

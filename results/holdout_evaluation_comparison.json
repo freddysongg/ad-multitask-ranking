@@ -1,0 +1,162 @@
+{
+  "arms": [
+    "mmoe_click_weight_0p25",
+    "mmoe_click_weight_1",
+    "direct_joint_mlp"
+  ],
+  "criterion": "mean holdout joint AP of MMoE weight 0.25 exceeds both weight 1 and direct joint, with mean joint LogLoss no worse than either",
+  "criterion_met": false,
+  "holdout": {
+    "click_positives": 182947,
+    "joint_positives": 24584,
+    "rows": 500000,
+    "top_1_percent_k": 5000,
+    "top_5_percent_k": 25000
+  },
+  "paired_candidate_minus_control": {
+    "direct_joint_mlp": {
+      "joint_average_precision": [
+        0.00226905293380103,
+        0.002336518239828167,
+        0.0003229682834397507
+      ],
+      "joint_log_loss": [
+        -0.00010869299094629081,
+        -0.000631311228310838,
+        -0.00020691570887867994
+      ],
+      "top_1_percent_captured": [
+        -20,
+        11,
+        -8
+      ],
+      "top_5_percent_captured": [
+        47,
+        53,
+        25
+      ]
+    },
+    "mmoe_click_weight_1": {
+      "joint_average_precision": [
+        -0.0007308405678569385,
+        0.000684186280447141,
+        0.0006400980710219994
+      ],
+      "joint_log_loss": [
+        0.0002330701209549979,
+        -4.567467481619847e-05,
+        -0.00010966011202306891
+      ],
+      "top_1_percent_captured": [
+        -19,
+        -17,
+        5
+      ],
+      "top_5_percent_captured": [
+        -33,
+        -26,
+        -32
+      ]
+    }
+  },
+  "provenance": {
+    "config_sha256": "6f8701a2f11a5e77896d3079e821d01dea19efafcad069e80141a8d0bac1fa49",
+    "holdout_gzip_sha256": "d4b40520f26528e230dcaa82357211addf7ddffbfc8658a60a01f7192abd4700",
+    "holdout_manifest_sha256": "5cec292d10dd8cc4b6db8019faf28749b58e017c2b72e42f7d67523389b3f550",
+    "index_sha256": "3affdb66c772af53e84ff1b236f60a1c572a4582647fd476e1ee9c080ec326ea",
+    "manifest_sha256": "45b70074cde65fb1a8097f86ef50baa7421dd4f2c75a3e3d79022874ba94f12e",
+    "source_gzip_sha256": "94ac7a465564349bc7ba008602211d5990a3c53cc133abc0aadef61ea2391a98",
+    "summary_sha256": "09fbb11fdda3022c2cd3a8d96767ed45e267faf000f355f96dd61f16367ac65a"
+  },
+  "scope": "descriptive on row-disjoint unused impressions from the same late source period",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "selection": "click weight 0.25 chosen on earlier validation; holdout scored once",
+  "uncertainty": "three paired training seeds on one fixed holdout; no traffic or policy lift claim",
+  "variants": {
+    "direct_joint_mlp": {
+      "joint_average_precision": [
+        0.277981966163596,
+        0.2802117772482802,
+        0.27991349495425755
+      ],
+      "joint_log_loss": [
+        0.15381744806197223,
+        0.1539399765151403,
+        0.15385856412931026
+      ],
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "top_1_percent_captured": [
+        2575,
+        2572,
+        2596
+      ],
+      "top_5_percent_captured": [
+        8223,
+        8275,
+        8230
+      ]
+    },
+    "mmoe_click_weight_0p25": {
+      "joint_average_precision": [
+        0.280251019097397,
+        0.2825482954881084,
+        0.2802364632376973
+      ],
+      "joint_log_loss": [
+        0.15370875507102594,
+        0.15330866528682946,
+        0.15365164842043158
+      ],
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "top_1_percent_captured": [
+        2555,
+        2583,
+        2588
+      ],
+      "top_5_percent_captured": [
+        8270,
+        8328,
+        8255
+      ]
+    },
+    "mmoe_click_weight_1": {
+      "joint_average_precision": [
+        0.28098185966525396,
+        0.28186410920766125,
+        0.2795963651666753
+      ],
+      "joint_log_loss": [
+        0.15347568495007094,
+        0.15335433996164566,
+        0.15376130853245465
+      ],
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "top_1_percent_captured": [
+        2574,
+        2600,
+        2583
+      ],
+      "top_5_percent_captured": [
+        8303,
+        8354,
+        8287
+      ]
+    }
+  }
+}

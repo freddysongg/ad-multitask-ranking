@@ -1,0 +1,25 @@
+{
+  "actual_billing_verified": false,
+  "completed_runs": [
+    "direct_joint_mlp_seed_42",
+    "direct_joint_mlp_seed_43",
+    "direct_joint_mlp_seed_44",
+    "mmoe_click_weight_0p25_seed_42",
+    "mmoe_click_weight_0p25_seed_43",
+    "mmoe_click_weight_0p25_seed_44",
+    "mmoe_click_weight_1_seed_42",
+    "mmoe_click_weight_1_seed_43",
+    "mmoe_click_weight_1_seed_44"
+  ],
+  "config_sha256": "6f8701a2f11a5e77896d3079e821d01dea19efafcad069e80141a8d0bac1fa49",
+  "estimated_compute_scope": "requested resources times full remote function wall time, including artifact writes and volume commit",
+  "estimated_compute_usd_requested_resources": 0.008937849390973045,
+  "invocation_utc": "2026-11-10T06:41:57.281007+00:00",
+  "modal_task_id": "ta-01M721C4J7XKQE3J0XC3XMADFR",
+  "new_runs": 1,
+  "process_peak_rss_mib": 5709.8359375,
+  "remote_wall_seconds": 144.81285468200008,
+  "status": "complete",
+  "summary_sha256": "09fbb11fdda3022c2cd3a8d96767ed45e267faf000f355f96dd61f16367ac65a",
+  "volume_path": "/data/holdout_evaluation/6f8701a2f11a5e77"
+}

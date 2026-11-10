@@ -1,0 +1,55 @@
+{
+  "arm": "mmoe_click_weight_1",
+  "best_epoch": 6,
+  "config_sha256": "6f8701a2f11a5e77896d3079e821d01dea19efafcad069e80141a8d0bac1fa49",
+  "epochs_ran": 9,
+  "estimated_compute_scope": "requested resources through metric calculation, excluding artifact writes and volume commit",
+  "estimated_compute_usd_before_archive": 0.013709756137086079,
+  "holdout_click": {
+    "average_precision": 0.5665964742763714,
+    "brier_score": 0.2067478720331669,
+    "ece_10_bins": 0.005183666892323643,
+    "log_loss": 0.6004361115133892
+  },
+  "holdout_gzip_sha256": "d4b40520f26528e230dcaa82357211addf7ddffbfc8658a60a01f7192abd4700",
+  "holdout_joint": {
+    "average_precision": 0.28098185966525396,
+    "brier_score": 0.040334908400876945,
+    "ece_10_bins": 0.0009465884179355053,
+    "log_loss": 0.15347568495007094
+  },
+  "holdout_manifest_sha256": "5cec292d10dd8cc4b6db8019faf28749b58e017c2b72e42f7d67523389b3f550",
+  "holdout_rows": 500000,
+  "process_peak_rss_mib_at_run_end": 5709.19921875,
+  "remote_wall_seconds_before_archive": 222.12825886399997,
+  "run_wall_seconds": 134.06921398099996,
+  "seed": 42,
+  "top_k": {
+    "1_percent": {
+      "k": 5000,
+      "lift_vs_prevalence": 10.470224536283762,
+      "positives_captured": 2574,
+      "precision": 0.5148,
+      "recall": 0.10470224536283762
+    },
+    "5_percent": {
+      "k": 25000,
+      "lift_vs_prevalence": 6.754799869834039,
+      "positives_captured": 8303,
+      "precision": 0.33212,
+      "recall": 0.3377399934917019
+    }
+  },
+  "training_rows": 3000000,
+  "training_seconds": 132.643365529,
+  "validation_reproduction": {
+    "best_epoch": 6,
+    "maximum_absolute_click_difference": 0.0,
+    "maximum_absolute_joint_difference": 0.0,
+    "reference_metrics_sha256": "cb985aad79e88aa5fc78530938c4755ff01c2cfa663755db2bdba803338536a5",
+    "reference_predictions_sha256": "48080db21c899739b0590f7439917029ffcff527c3024fd8392439cd9dc2377b",
+    "tolerance": 1e-06,
+    "validation_rows": 150001
+  },
+  "validation_rows": 150001
+}

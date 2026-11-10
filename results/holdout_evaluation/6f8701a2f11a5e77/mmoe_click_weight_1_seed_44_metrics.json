@@ -1,0 +1,55 @@
+{
+  "arm": "mmoe_click_weight_1",
+  "best_epoch": 5,
+  "config_sha256": "6f8701a2f11a5e77896d3079e821d01dea19efafcad069e80141a8d0bac1fa49",
+  "epochs_ran": 8,
+  "estimated_compute_scope": "requested resources through metric calculation, excluding artifact writes and volume commit",
+  "estimated_compute_usd_before_archive": 0.013841245410939637,
+  "holdout_click": {
+    "average_precision": 0.5674610644065674,
+    "brier_score": 0.20664036758813292,
+    "ece_10_bins": 0.0073991000066064285,
+    "log_loss": 0.6002515449144392
+  },
+  "holdout_gzip_sha256": "d4b40520f26528e230dcaa82357211addf7ddffbfc8658a60a01f7192abd4700",
+  "holdout_joint": {
+    "average_precision": 0.2795963651666753,
+    "brier_score": 0.04036591547273642,
+    "ece_10_bins": 0.0016711341172131872,
+    "log_loss": 0.15376130853245465
+  },
+  "holdout_manifest_sha256": "5cec292d10dd8cc4b6db8019faf28749b58e017c2b72e42f7d67523389b3f550",
+  "holdout_rows": 500000,
+  "process_peak_rss_mib_at_run_end": 5709.796875,
+  "remote_wall_seconds_before_archive": 224.25867483699994,
+  "run_wall_seconds": 130.842046148,
+  "seed": 44,
+  "top_k": {
+    "1_percent": {
+      "k": 5000,
+      "lift_vs_prevalence": 10.506833712984053,
+      "positives_captured": 2583,
+      "precision": 0.5166,
+      "recall": 0.10506833712984055
+    },
+    "5_percent": {
+      "k": 25000,
+      "lift_vs_prevalence": 6.741783273673934,
+      "positives_captured": 8287,
+      "precision": 0.33148,
+      "recall": 0.33708916368369674
+    }
+  },
+  "training_rows": 3000000,
+  "training_seconds": 129.5262959250001,
+  "validation_reproduction": {
+    "best_epoch": 5,
+    "maximum_absolute_click_difference": 0.0,
+    "maximum_absolute_joint_difference": 0.0,
+    "reference_metrics_sha256": "fcce31bc908835a10eeef6c88deddb0bf76f67ce0deb01fc4bfec2fa5f1a383c",
+    "reference_predictions_sha256": "ae82ae3b8a96825a9db231af032ac18fe11cb621c9c4c2acefd79d8c7d1ffb28",
+    "tolerance": 1e-06,
+    "validation_rows": 150001
+  },
+  "validation_rows": 150001
+}
