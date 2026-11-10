@@ -1,0 +1,146 @@
+{
+  "event_time_maturity": {
+    "train_end_plus_horizon_seconds": 1209600,
+    "train_mature_by_validation_start": true,
+    "validation_end_plus_horizon_seconds": 2246400,
+    "validation_mature_by_test_start": true
+  },
+  "label": "joint7 = click == 1 and conversion_timestamp >= 0 and 0 <= conversion_timestamp - timestamp <= 604800",
+  "label_horizon_seconds_inclusive": 604800,
+  "limits": [
+    "No ingestion timestamps; event-time gaps do not establish actual label arrival times.",
+    "Publisher-defined negative labels and attribution remain unverified.",
+    "Conversion horizon is measured after impression, not after click; click timestamp is unavailable.",
+    "Logged impressions only; no unshown-ad candidates or online lift.",
+    "Full source is transient on Modal; test TSV remains on Modal Volume, not in this repository."
+  ],
+  "old_holdout_gzip_sha256": "d4b40520f26528e230dcaa82357211addf7ddffbfc8658a60a01f7192abd4700",
+  "old_holdout_manifest_sha256": "5cec292d10dd8cc4b6db8019faf28749b58e017c2b72e42f7d67523389b3f550",
+  "old_holdout_ordered_ordinals_sha256": "997dc8693a653df484e93da10c2b450aed0cc64760bfdac079581e0528b52c9e",
+  "original_sample_gzip_sha256": "175d5ec4018b840a3048783acd347879984b1f7e0e3e6d89319744889b09a2b5",
+  "original_sample_ordered_ordinals_sha256": "d9a9554017a9c045e065812f40777d6c4489c1f7559ea525abe8738496d3f58d",
+  "original_sample_window_counts": {
+    "train": {
+      "click_positive_rows": 83634,
+      "joint7_positive_rows": 7429,
+      "rows": 240238
+    },
+    "validation": {
+      "click_positive_rows": 56217,
+      "joint7_positive_rows": 4946,
+      "rows": 151456
+    }
+  },
+  "previous_seven_day_manifest_sha256": "1b7bcdd4529b14011d94c15058b4a81c3291fc69179d35164cb6695f0c03d80a",
+  "previous_seven_day_test_gzip_sha256": "b016bbc5f5652f4c9c706fc1ca72ba001c834b9600fc4465c186dfe140a2e3f4",
+  "previous_seven_day_test_ordered_ordinals_sha256": "80feb27a27adaac0441ebb2e632c4b2bcf41b169c07955012eed9e59a18d187c",
+  "resources": {
+    "estimate_scope": "requested function CPU and memory; excludes idle grace, startup, retries, volume, and egress",
+    "function_timeout_seconds": 3600,
+    "max_requested_compute_usd_at_timeout": 0.1111,
+    "observed_worker_seconds": 470.301357083,
+    "pricing_source": "https://modal.com/pricing",
+    "requested_cpu_cores": 1.0,
+    "requested_memory_mib": 8192
+  },
+  "source_gzip_sha256": "94ac7a465564349bc7ba008602211d5990a3c53cc133abc0aadef61ea2391a98",
+  "source_revision": "904188a63cbad78bee43cd26ff5ee4ac77903986",
+  "source_rows": 16468027,
+  "source_url": "https://huggingface.co/datasets/criteo/criteo-attribution-dataset/resolve/904188a63cbad78bee43cd26ff5ee4ac77903986/criteo_attribution_dataset.tsv.gz",
+  "test_selection": {
+    "algorithm": "fixed reservoir over unused late-window source ordinals",
+    "click_positive_rows": 183193,
+    "disjoint_from": [
+      "original_sample",
+      "old_holdout",
+      "previous_seven_day_test"
+    ],
+    "eligible_rows_after_prior_exclusions": 1368269,
+    "gzip_bytes": 19484835,
+    "gzip_sha256": "0ffe0591cae3ad5bf7c9ccf4ef92658fdf61a3cecc30e4f4ff3f920784ffc315",
+    "joint7_positive_rows": 15433,
+    "ordered_source_ordinals_sha256": "e37344e02354d4c25b73acece627661f30c90a345cd1971558d47755757a4d00",
+    "requested_rows": 500000,
+    "rows": 500000,
+    "schema": [
+      "timestamp",
+      "uid",
+      "campaign",
+      "conversion",
+      "conversion_timestamp",
+      "conversion_id",
+      "attribution",
+      "click",
+      "click_pos",
+      "click_nb",
+      "cost",
+      "cpo",
+      "time_since_last_click",
+      "cat1",
+      "cat2",
+      "cat3",
+      "cat4",
+      "cat5",
+      "cat6",
+      "cat7",
+      "cat8",
+      "cat9"
+    ],
+    "seed": 2027,
+    "volume_path": "/data/seven_day_scale_test_500k_seed_2027.tsv.gz"
+  },
+  "train_selection": {
+    "additional_rows": 759762,
+    "algorithm": "original first-week rows plus reservoir over other first-week ordinals",
+    "click_positive_rows": 348508,
+    "eligible_additional_early_rows": 3726824,
+    "gzip_bytes": 38917110,
+    "gzip_sha256": "9009c174982338ef8b6a7a47b702f8d865288cd406d776288fba8e5a066d72f2",
+    "joint7_positive_rows": 30370,
+    "nested_original_first_week_ordinals_sha256": "52ab54e902e2d2ad0debce48bdac2ab76c4fe888f743fff63b8fa91b908f8703",
+    "nested_original_first_week_rows": 240238,
+    "ordered_source_ordinals_sha256": "d0f7313fad28cf602360d507c703f768f5db772fe3df359755995b6350849326",
+    "requested_rows": 1000000,
+    "rows": 1000000,
+    "schema": [
+      "timestamp",
+      "uid",
+      "campaign",
+      "conversion",
+      "conversion_timestamp",
+      "conversion_id",
+      "attribution",
+      "click",
+      "click_pos",
+      "click_nb",
+      "cost",
+      "cpo",
+      "time_since_last_click",
+      "cat1",
+      "cat2",
+      "cat3",
+      "cat4",
+      "cat5",
+      "cat6",
+      "cat7",
+      "cat8",
+      "cat9"
+    ],
+    "seed": 2027,
+    "volume_path": "/data/seven_day_train_1m_seed_2027.tsv.gz"
+  },
+  "windows_seconds_half_open": {
+    "test": [
+      2246400,
+      2671200
+    ],
+    "train": [
+      0,
+      604800
+    ],
+    "validation": [
+      1209600,
+      1641600
+    ]
+  }
+}

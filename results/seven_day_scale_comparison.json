@@ -1,0 +1,1045 @@
+{
+  "actual_billing_verified": false,
+  "arms": [
+    "linear_two_head",
+    "shared_bottom",
+    "mmoe_3_experts",
+    "direct_joint_mlp"
+  ],
+  "event_time_maturity": {
+    "train_end_plus_horizon_seconds": 1209600,
+    "train_mature_by_validation_start": true,
+    "validation_end_plus_horizon_seconds": 2246400,
+    "validation_mature_by_test_start": true
+  },
+  "label": "joint7 = click == 1 and conversion_timestamp >= 0 and 0 <= conversion_timestamp - timestamp <= 604800",
+  "label_semantics": "conversion within seven days after impression; click time unavailable",
+  "limits": [
+    "No ingestion timestamps; event-time gaps do not establish actual label arrival times.",
+    "Publisher-defined negative labels and attribution remain unverified.",
+    "Conversion horizon is measured after impression, not after click; click timestamp is unavailable.",
+    "Logged impressions only; no unshown-ad candidates or online lift.",
+    "Full source is transient on Modal; test TSV remains on Modal Volume, not in this repository.",
+    "More rows also change optimizer steps, train-only vocabulary coverage, and embedding parameter counts under the fixed recipe.",
+    "Frozen 240k checkpoints were selected on the same unchanged validation window and rescored on the new test without retraining."
+  ],
+  "primary_ap_crossover": {
+    "definition": "AP crossover iff MMoE 1M mean joint AP exceeds linear 1M and its MMoE-minus-linear AP gap improves over frozen 240k on the same new test",
+    "large_per_seed_mmoe_minus_linear_ap": [
+      0.001758074371156576,
+      0.0013937701868011187,
+      0.001521561291066953
+    ],
+    "log_loss_and_top_k_veto": false,
+    "mean_gap_change": 0.0055538441071025695,
+    "mean_large_gap": 0.0015578019496748825,
+    "mean_small_gap": -0.003996042157427687,
+    "met": true,
+    "per_seed_gap_change": [
+      0.0040339751863607,
+      0.006669599260813647,
+      0.005957957874133363
+    ],
+    "small_per_seed_mmoe_minus_linear_ap": [
+      -0.002275900815204124,
+      -0.005275829074012528,
+      -0.00443639658306641
+    ],
+    "status": "met"
+  },
+  "provenance": {
+    "data_manifest_sha256": "4945a277648bd2eef82ea987b2b173fbfc71d2578e9770aa83bec39ba004b343",
+    "expanded_archive_index_sha256": "7e2b9abf417d9a5aae7ac71d49f7c2c63351c947e0b6f9043004a7378ea95f5d",
+    "expanded_archive_manifest_sha256": "08e584a541258b4d0e3613d962e81fe0702addc7590f60a6745e9f6006396bcb",
+    "expanded_archive_summary_sha256": "764614885a9504e2ace3b01f90fd1cee7958b723d04b016eaea39fa4c1269d42",
+    "expanded_config_sha256": "87c6d1ffbbc4fdfb686097dd883c78c88886ff9cbd0f99ce6c871d0b3e8e6d6d",
+    "expanded_source_config_sha256": "87c6d1ffbbc4fdfb686097dd883c78c88886ff9cbd0f99ce6c871d0b3e8e6d6d",
+    "fresh_test_gzip_sha256": "0ffe0591cae3ad5bf7c9ccf4ef92658fdf61a3cecc30e4f4ff3f920784ffc315",
+    "fresh_test_source_ordinals_sha256": "e37344e02354d4c25b73acece627661f30c90a345cd1971558d47755757a4d00",
+    "frozen_archive_index_sha256": "1c153e40ed390b6f20eb3bba701716fdf2b5da6fd579749fb39b3d45b48b390c",
+    "frozen_archive_manifest_sha256": "d559749594566e5442b1980ecae1853c3818ecf29b6d2952098b9c53181b4a41",
+    "frozen_checkpoint_sha256": {
+      "direct_joint_mlp_seed_42": "fcc2f7d18c1d17b8d55102e933b5fbc627de84ac1aebe6d5096acd9b41327e59",
+      "direct_joint_mlp_seed_43": "0ff2fb09661524d49db0be7457a599c4cfc938d4e90816891df9c54c27eeb9f6",
+      "direct_joint_mlp_seed_44": "2477d775dc6d428f4756028ea6b8d4fb4abc35ec25e08d0c3d9b4ff0f773bcae",
+      "linear_two_head_seed_42": "c38a74b3231f116fb65804153984a22b5f2f2fa448909db6b103786f96627a26",
+      "linear_two_head_seed_43": "186ce786c1b2b4433c4369a00893f7f805072cbdd3fe0e8ffa45099bed186a25",
+      "linear_two_head_seed_44": "b885f4534b64f3bd50027407684ebf917d1978fde88a21aef0a825870669f89f",
+      "mmoe_3_experts_seed_42": "028e0f6412de046fc81073d52e4615e08bb3a870f2bc137391250b4d55b40c8e",
+      "mmoe_3_experts_seed_43": "3ab491962629de2ccb40bd8d96a5cd9af0610e2d96bde1d77ebca9972cd9af58",
+      "mmoe_3_experts_seed_44": "2d2e3fd3c4d7333e6e32275b29b0e84e326387b726f4f8155d7f0802f799ec95",
+      "shared_bottom_seed_42": "caf7c28481906192f8154b7fb0bc54187a2bcc27b6b5d18fc8d23dd027750d1d",
+      "shared_bottom_seed_43": "322c251e5f561a11db9a212dd5efaf2d3640c52a5bd42907812fe4d55d9b1ba8",
+      "shared_bottom_seed_44": "b32ffbd9039b65633528d7be9b35a7dd2d26870b5ae6caf65da9f0b28f240cb7"
+    },
+    "frozen_config_sha256": "145db93ec9eb5e5e28da80d9f928c31f1e18665a59db5255c594b27790517952",
+    "frozen_rescore_config_sha256": "ec46cbaca93db7e80dbd606d701c827e062410d62285b473e8775679c1c3d81d",
+    "frozen_rescore_index_sha256": "edf214136c4baea222a021d2611b93309f728eb23141d3bbf04a381502b71e28",
+    "frozen_rescore_manifest_sha256": "b00df63c7b78a403dfb426d11b5c14b7cbf32287554cf214947707fe899d434e",
+    "frozen_source_config_sha256": "145db93ec9eb5e5e28da80d9f928c31f1e18665a59db5255c594b27790517952",
+    "source_gzip_sha256": "94ac7a465564349bc7ba008602211d5990a3c53cc133abc0aadef61ea2391a98"
+  },
+  "requested_resource_timeout_estimate_usd_expanded_training": 1.8990719999999999,
+  "scope": "fixed-recipe seven-day scale comparison on one unused logged-impression test",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test": {
+    "click_positive_rows": 183193,
+    "joint7_positive_rows": 15433,
+    "rows": 500000,
+    "top_1_percent_k": 5000,
+    "top_5_percent_k": 25000
+  },
+  "training": {
+    "expanded_1m": {
+      "click_positive_rows": 348508,
+      "joint7_positive_rows": 30370,
+      "rows": 1000000
+    },
+    "frozen_240k": {
+      "click_positive_rows": 83634,
+      "joint7_positive_rows": 7429,
+      "rows": 240238
+    },
+    "nested_original_first_week_rows": 240238,
+    "validation_rows": 151456
+  },
+  "uncertainty": "Three training seeds on one fixed test; mean sign is descriptive, not a confidence interval or online lift",
+  "variants": {
+    "expanded_1m": {
+      "direct_joint_mlp": {
+        "click_average_precision": null,
+        "click_log_loss": null,
+        "joint_average_precision": [
+          0.21628586171474576,
+          0.2142606505433651,
+          0.21340618234829445
+        ],
+        "joint_log_loss": [
+          0.10954987110097951,
+          0.1097980902795961,
+          0.10978615902797281
+        ],
+        "parameter_count": [
+          202057,
+          202057,
+          202057
+        ],
+        "top_1_percent_captured": [
+          1946,
+          1933,
+          1968
+        ],
+        "top_5_percent_captured": [
+          5896,
+          5895,
+          5840
+        ],
+        "unknown_category_counts": [
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          }
+        ],
+        "unknown_category_rates": [
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          }
+        ],
+        "vocabulary_size": [
+          24345,
+          24345,
+          24345
+        ]
+      },
+      "linear_two_head": {
+        "click_average_precision": [
+          0.5512123910445564,
+          0.5503440015256775,
+          0.5498887130616368
+        ],
+        "click_log_loss": [
+          0.6092222408378813,
+          0.6095593800117316,
+          0.6099226681136507
+        ],
+        "joint_average_precision": [
+          0.2134944405677245,
+          0.2132574980083869,
+          0.21242672668975848
+        ],
+        "joint_log_loss": [
+          0.10979295533956558,
+          0.10987264548175786,
+          0.10987446099059132
+        ],
+        "parameter_count": [
+          48692,
+          48692,
+          48692
+        ],
+        "top_1_percent_captured": [
+          1967,
+          1959,
+          1954
+        ],
+        "top_5_percent_captured": [
+          5864,
+          5898,
+          5857
+        ],
+        "unknown_category_counts": [
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          }
+        ],
+        "unknown_category_rates": [
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          }
+        ],
+        "vocabulary_size": [
+          24345,
+          24345,
+          24345
+        ]
+      },
+      "mmoe_3_experts": {
+        "click_average_precision": [
+          0.561122741847297,
+          0.5590891991662409,
+          0.5596954499508645
+        ],
+        "click_log_loss": [
+          0.6046555231323164,
+          0.6047166035594403,
+          0.6050434462274054
+        ],
+        "joint_average_precision": [
+          0.2152525149388811,
+          0.214651268195188,
+          0.21394828798082544
+        ],
+        "joint_log_loss": [
+          0.10967195167354869,
+          0.1096319975813484,
+          0.10962006221543291
+        ],
+        "parameter_count": [
+          203088,
+          203088,
+          203088
+        ],
+        "top_1_percent_captured": [
+          1961,
+          1971,
+          1974
+        ],
+        "top_5_percent_captured": [
+          5853,
+          5892,
+          5831
+        ],
+        "unknown_category_counts": [
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          }
+        ],
+        "unknown_category_rates": [
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          }
+        ],
+        "vocabulary_size": [
+          24345,
+          24345,
+          24345
+        ]
+      },
+      "shared_bottom": {
+        "click_average_precision": [
+          0.5599961558500112,
+          0.5599684106556444,
+          0.5592743917150539
+        ],
+        "click_log_loss": [
+          0.6044802763402385,
+          0.6046620775886938,
+          0.6047073914771209
+        ],
+        "joint_average_precision": [
+          0.2143586039854869,
+          0.2140814619116107,
+          0.2121992392809303
+        ],
+        "joint_log_loss": [
+          0.10978803573018142,
+          0.10983373330900402,
+          0.10989088623849053
+        ],
+        "parameter_count": [
+          202090,
+          202090,
+          202090
+        ],
+        "top_1_percent_captured": [
+          1928,
+          1942,
+          1954
+        ],
+        "top_5_percent_captured": [
+          5890,
+          5854,
+          5813
+        ],
+        "unknown_category_counts": [
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 462,
+            "cat1": 0,
+            "cat2": 35,
+            "cat3": 8738,
+            "cat4": 0,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 20322,
+            "cat8": 0,
+            "cat9": 0
+          }
+        ],
+        "unknown_category_rates": [
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.000924,
+            "cat1": 0.0,
+            "cat2": 7e-05,
+            "cat3": 0.017476,
+            "cat4": 0.0,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.040644,
+            "cat8": 0.0,
+            "cat9": 0.0
+          }
+        ],
+        "vocabulary_size": [
+          24345,
+          24345,
+          24345
+        ]
+      }
+    },
+    "frozen_240k": {
+      "direct_joint_mlp": {
+        "click_average_precision": null,
+        "click_log_loss": null,
+        "joint_average_precision": [
+          0.20657950642058598,
+          0.1989691251597825,
+          0.20201757291552408
+        ],
+        "joint_log_loss": [
+          0.11067241267188588,
+          0.11202163442399006,
+          0.11119992697655805
+        ],
+        "parameter_count": [
+          125609,
+          125609,
+          125609
+        ],
+        "top_1_percent_captured": [
+          1932,
+          1893,
+          1878
+        ],
+        "top_5_percent_captured": [
+          5746,
+          5608,
+          5667
+        ],
+        "unknown_category_counts": [
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          }
+        ],
+        "unknown_category_rates": [
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          }
+        ],
+        "vocabulary_size": [
+          14789,
+          14789,
+          14789
+        ]
+      },
+      "linear_two_head": {
+        "click_average_precision": [
+          0.5476600954709437,
+          0.5472221709135084,
+          0.5461298868462039
+        ],
+        "click_log_loss": [
+          0.6103983959215366,
+          0.6107825879004636,
+          0.6115995351379769
+        ],
+        "joint_average_precision": [
+          0.2086374836195302,
+          0.20866361438440548,
+          0.20756913251220535
+        ],
+        "joint_log_loss": [
+          0.11055915875213532,
+          0.11051221437242985,
+          0.11061990314717791
+        ],
+        "parameter_count": [
+          29580,
+          29580,
+          29580
+        ],
+        "top_1_percent_captured": [
+          1939,
+          1934,
+          1943
+        ],
+        "top_5_percent_captured": [
+          5814,
+          5813,
+          5765
+        ],
+        "unknown_category_counts": [
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          }
+        ],
+        "unknown_category_rates": [
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          }
+        ],
+        "vocabulary_size": [
+          14789,
+          14789,
+          14789
+        ]
+      },
+      "mmoe_3_experts": {
+        "click_average_precision": [
+          0.5507143332931841,
+          0.5499419484034953,
+          0.5469956848380609
+        ],
+        "click_log_loss": [
+          0.6100888319444895,
+          0.6094542722389381,
+          0.610507778869835
+        ],
+        "joint_average_precision": [
+          0.20636158280432607,
+          0.20338778531039295,
+          0.20313273592913894
+        ],
+        "joint_log_loss": [
+          0.11109336252975557,
+          0.11076546575865218,
+          0.11142832146102176
+        ],
+        "parameter_count": [
+          126640,
+          126640,
+          126640
+        ],
+        "top_1_percent_captured": [
+          1936,
+          1901,
+          1922
+        ],
+        "top_5_percent_captured": [
+          5678,
+          5774,
+          5680
+        ],
+        "unknown_category_counts": [
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          }
+        ],
+        "unknown_category_rates": [
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          }
+        ],
+        "vocabulary_size": [
+          14789,
+          14789,
+          14789
+        ]
+      },
+      "shared_bottom": {
+        "click_average_precision": [
+          0.5492675634651443,
+          0.5510425669114263,
+          0.5486314095257759
+        ],
+        "click_log_loss": [
+          0.609641594274818,
+          0.6106719966793935,
+          0.6101602225512752
+        ],
+        "joint_average_precision": [
+          0.20683360247867133,
+          0.20606454738109167,
+          0.20125751889952503
+        ],
+        "joint_log_loss": [
+          0.11103510756084163,
+          0.1111617819696261,
+          0.111653960121731
+        ],
+        "parameter_count": [
+          125642,
+          125642,
+          125642
+        ],
+        "top_1_percent_captured": [
+          1945,
+          1900,
+          1894
+        ],
+        "top_5_percent_captured": [
+          5796,
+          5748,
+          5632
+        ],
+        "unknown_category_counts": [
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          },
+          {
+            "campaign": 513,
+            "cat1": 0,
+            "cat2": 41,
+            "cat3": 9315,
+            "cat4": 2,
+            "cat5": 0,
+            "cat6": 0,
+            "cat7": 27257,
+            "cat8": 0,
+            "cat9": 0
+          }
+        ],
+        "unknown_category_rates": [
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          },
+          {
+            "campaign": 0.001026,
+            "cat1": 0.0,
+            "cat2": 8.2e-05,
+            "cat3": 0.01863,
+            "cat4": 4e-06,
+            "cat5": 0.0,
+            "cat6": 0.0,
+            "cat7": 0.054514,
+            "cat8": 0.0,
+            "cat9": 0.0
+          }
+        ],
+        "vocabulary_size": [
+          14789,
+          14789,
+          14789
+        ]
+      }
+    }
+  }
+}

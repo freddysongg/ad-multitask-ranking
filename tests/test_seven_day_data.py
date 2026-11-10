@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 import seven_day_data as seven_day
+import seven_day_scale_data as scale
 from holdout import HoldoutSelection
 from pilot import REQUIRED_FIELDS
 
@@ -142,3 +143,128 @@ def test_saved_audits_reject_changed_source_and_sample() -> None:
     changed_source = {**source_audit, "source_gzip_sha256": "0" * 64}
     with pytest.raises(ValueError, match="source hash"):
         seven_day.verify_audit_lineage(changed_source, sample_audit, evaluation_lock)
+
+
+def test_scale_train_reservoir_nests_original_first_week_rows() -> None:
+    source = [
+        impression(-1),
+        impression(0, conversion_timestamp=604_800),
+        impression(0),
+        impression(604_799, conversion_timestamp=604_800),
+        impression(604_799),
+        impression(604_800),
+        impression(100, conversion_timestamp=100),
+        impression(100),
+        impression(100),
+        impression(100),
+        impression(100),
+        impression(2_671_200),
+    ]
+    original_ordinals = {2, 4, 7}
+    selection = HoldoutSelection(0, 5, scale.TRAIN_SEED, len(source))
+    selected, eligible = scale.select_nested_train_rows(
+        iter([HEADER, *source]), expected_header=HEADER,
+        original_ordinals=original_ordinals, original_train_count=3,
+        selection=selection,
+    )
+    repeated, repeated_eligible = scale.select_nested_train_rows(
+        iter([HEADER, *source]), expected_header=HEADER,
+        original_ordinals=original_ordinals, original_train_count=3,
+        selection=selection,
+    )
+
+    assert selected == repeated
+    assert eligible == repeated_eligible == 6
+    assert len(selected) == 5
+    assert original_ordinals.issubset({ordinal for ordinal, _ in selected})
+    assert len({ordinal for ordinal, _ in selected}) == 5
+    assert [ordinal for ordinal, _ in selected] == sorted(
+        (ordinal for ordinal, _ in selected),
+        key=lambda ordinal: (int(source[ordinal - 1][POSITIONS["timestamp"]]), ordinal),
+    )
+    assert scale.summarize_selected_rows(
+        [(ordinal, row) for ordinal, row in selected if ordinal in original_ordinals], HEADER,
+    ) == {"rows": 3, "click_positive_rows": 3, "joint7_positive_rows": 3}
+    assert scale.summarize_selected_rows([], HEADER) == {
+        "rows": 0, "click_positive_rows": 0, "joint7_positive_rows": 0,
+    }
+
+
+def test_scale_train_rejects_missing_original_or_short_pool() -> None:
+    source = [impression(0) for _ in range(4)]
+    with pytest.raises(ValueError, match="Original first-week rows"):
+        scale.select_nested_train_rows(
+            iter([HEADER, *source]), expected_header=HEADER,
+            original_ordinals={1, 2}, original_train_count=3,
+            selection=HoldoutSelection(0, 4, scale.TRAIN_SEED, 4),
+        )
+    with pytest.raises(ValueError, match="additional first-week rows"):
+        scale.select_nested_train_rows(
+            iter([HEADER, *source]), expected_header=HEADER,
+            original_ordinals={1, 2}, original_train_count=2,
+            selection=HoldoutSelection(0, 5, scale.TRAIN_SEED, 4),
+        )
+    with pytest.raises(ValueError, match="Source row count"):
+        scale.select_nested_train_rows(
+            iter([HEADER, *source]), expected_header=HEADER,
+            original_ordinals={1, 2}, original_train_count=2,
+            selection=HoldoutSelection(0, 3, scale.TRAIN_SEED, 5),
+        )
+
+
+def test_scale_test_seed_and_prior_exclusions_are_fixed() -> None:
+    source = [impression(2_246_400, uid="same") for _ in range(10)]
+    excluded = {1, 3, 5, 7}
+    selection = HoldoutSelection(seven_day.TEST_WINDOW[0], 3, scale.TEST_SEED, 10)
+    selected, eligible = seven_day.select_fresh_test_rows(
+        iter([HEADER, *source]), HEADER, excluded, selection,
+    )
+    repeated, _ = seven_day.select_fresh_test_rows(
+        iter([HEADER, *source]), HEADER, excluded, selection,
+    )
+    assert scale.TEST_SEED == 2027
+    assert selected == repeated
+    assert eligible == 6
+    assert {ordinal for ordinal, _ in selected}.isdisjoint(excluded)
+
+
+def test_previous_test_replay_rejects_changed_rows_or_ordinals(tmp_path: Path) -> None:
+    selected = [(2, impression(2_246_400)), (4, impression(2_246_401))]
+    saved_path = tmp_path / "previous.tsv.gz"
+    seven_day.holdout.write_holdout([HEADER, *(row for _, row in selected)], saved_path)
+    manifest = {
+        "test_selection": {
+            "seed": seven_day.TEST_SEED,
+            "requested_rows": 2,
+            "rows": 2,
+            "eligible_rows_after_excluding_original_sample_and_old_holdout": 4,
+            "volume_path": str(saved_path),
+            "schema": HEADER,
+            "ordered_source_ordinals_sha256": seven_day.holdout.ordinal_sha256([2, 4]),
+            "gzip_sha256": seven_day.holdout.sha256_file(saved_path),
+        },
+    }
+    selection = HoldoutSelection(seven_day.TEST_WINDOW[0], 2, seven_day.TEST_SEED, 5)
+    scale.verify_previous_test(
+        selected, header=HEADER, previous_manifest=manifest,
+        previous_test_path=saved_path,
+        expected_selection=selection,
+    )
+    changed_hash = {**manifest, "test_selection": {
+        **manifest["test_selection"], "gzip_sha256": "0" * 64,
+    }}
+    with pytest.raises(ValueError, match="Saved seven-day test gzip hash"):
+        scale.verify_previous_test(
+            selected, header=HEADER, previous_manifest=changed_hash,
+            previous_test_path=saved_path,
+            expected_selection=selection,
+        )
+    changed_ordinals = {**manifest, "test_selection": {
+        **manifest["test_selection"], "ordered_source_ordinals_sha256": "0" * 64,
+    }}
+    with pytest.raises(ValueError, match="Replayed seven-day test ordinals"):
+        scale.verify_previous_test(
+            selected, header=HEADER, previous_manifest=changed_ordinals,
+            previous_test_path=saved_path,
+            expected_selection=selection,
+        )
