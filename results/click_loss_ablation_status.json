@@ -1,0 +1,24 @@
+{
+  "actual_billing_verified": false,
+  "completed_runs": [
+    "click_weight_0_seed_42",
+    "click_weight_0_seed_43",
+    "click_weight_0_seed_44",
+    "click_weight_0p25_seed_42",
+    "click_weight_0p25_seed_43",
+    "click_weight_0p25_seed_44",
+    "click_weight_1_seed_42",
+    "click_weight_1_seed_43",
+    "click_weight_1_seed_44"
+  ],
+  "config_sha256": "623d89b5ff1c47d199c4d2245e8d81179334c1de9d059a685833433ffb05a0f8",
+  "estimated_compute_usd_requested_resources": 0.05415947254622187,
+  "invocation_utc": "2026-11-10T04:42:31.576193+00:00",
+  "modal_task_id": "ta-01M71VCGYR9MCSHQKXWDG7H4AR",
+  "new_runs_this_invocation": 5,
+  "process_peak_rss_mib": 5086.53125,
+  "remote_wall_seconds": 877.5027956289999,
+  "status": "complete",
+  "summary_sha256": "33f7e36a9af59d40087622db2d9559f4f8c0e175d734c57435020a82aba709ed",
+  "volume_path": "/data/click_loss_ablation/623d89b5ff1c47d1"
+}
