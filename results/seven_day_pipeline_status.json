@@ -1,0 +1,48 @@
+{
+  "actual_billing_verified": false,
+  "archive_sha256": "dfce0cf2e2471530a42e8e68a12d1339f8845298010126452720f041fc962fe2",
+  "checkpoint_sha256": "34b09d5c7c3341e40a998c0b0c6266e5c454a362e9333d3bc07cb2776cbac45a",
+  "config_sha256": "022bf3a1f0a7d5c62317dd61d154ffd6e8f8d2823ba46be0aff29da43108163d",
+  "estimate_scope": "requested CPU and memory; excludes startup, idle, storage, egress",
+  "estimated_requested_compute_usd": 0.00588501863144104,
+  "invocation_utc": "2026-11-10T22:59:39.659081+00:00",
+  "modal_task_id": "ta-01M73TW6KTCM13JCV38QQTA51R",
+  "process_peak_rss_mib": 2120.2890625,
+  "remote_wall_seconds": 133.872125374,
+  "selected_epoch": 6,
+  "snapshot_sha256": {
+    "test": "dd4fee8f7d9455ab5d09403d85e9caf204f547c7d4baadad3f0a5f1a119dba2f",
+    "train": "edb118237b94ff447604e3c595e983316726d3a053d83ecac3dc907914c88262",
+    "validation": "06b88234d2310ed587288860aa7a08563dd2b9cb8933a87b8598f3da1d9ab21f"
+  },
+  "status": "complete",
+  "test_joint": {
+    "average_precision": 0.2152525149388815,
+    "brier_score": 0.0267430958267206,
+    "ece_10_bins": 0.0030577405413667437,
+    "log_loss": 0.10967195167354869
+  },
+  "test_top_k": {
+    "1_percent": {
+      "k": 5000,
+      "lift_vs_prevalence": 12.70653793818441,
+      "positives_captured": 1961,
+      "precision": 0.3922,
+      "recall": 0.1270653793818441
+    },
+    "5_percent": {
+      "k": 25000,
+      "lift_vs_prevalence": 7.585045033370051,
+      "positives_captured": 5853,
+      "precision": 0.23412,
+      "recall": 0.37925225166850257
+    }
+  },
+  "validation_joint": {
+    "average_precision": 0.22203681940643585,
+    "brier_score": 0.02813608440206442,
+    "ece_10_bins": 0.002830179921128622,
+    "log_loss": 0.11440027955369592
+  },
+  "volume_path": "/data/seven_day_pipeline/022bf3a1f0a7d5c6"
+}
