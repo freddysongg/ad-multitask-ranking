@@ -483,7 +483,7 @@ def run_scale_spike(
                     )
                 loss.backward()
                 optimizer.step()
-                epoch_loss_sum += float(loss) * len(selected)
+                epoch_loss_sum += loss.detach().item() * len(selected)
             model.eval()
             _, validation_joint = predict_partition(model, "validation", model_name)
             validation_bce = float(torch_functional.binary_cross_entropy(
