@@ -1,0 +1,71 @@
+{
+  "best_epoch": 3,
+  "best_validation_joint_bce": 0.15105067193508148,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_objective_mean": 0.15720900380388897,
+      "validation_joint_average_precision": 0.27050615065037126,
+      "validation_joint_bce": 0.1514807790517807,
+      "validation_joint_log_loss": 0.1514807729740326
+    },
+    {
+      "epoch": 2,
+      "train_objective_mean": 0.15455262262312572,
+      "validation_joint_average_precision": 0.2693409100143585,
+      "validation_joint_bce": 0.1516808569431305,
+      "validation_joint_log_loss": 0.15168085787898763
+    },
+    {
+      "epoch": 3,
+      "train_objective_mean": 0.15413969928836824,
+      "validation_joint_average_precision": 0.2712290217082701,
+      "validation_joint_bce": 0.15105067193508148,
+      "validation_joint_log_loss": 0.15105067129516864
+    },
+    {
+      "epoch": 4,
+      "train_objective_mean": 0.15393586113198598,
+      "validation_joint_average_precision": 0.2706643749283464,
+      "validation_joint_bce": 0.15152207016944885,
+      "validation_joint_log_loss": 0.15152207237003865
+    },
+    {
+      "epoch": 5,
+      "train_objective_mean": 0.1537309198916753,
+      "validation_joint_average_precision": 0.2708242688029339,
+      "validation_joint_bce": 0.15118750929832458,
+      "validation_joint_log_loss": 0.15118750485484977
+    },
+    {
+      "epoch": 6,
+      "train_objective_mean": 0.15361465048980713,
+      "validation_joint_average_precision": 0.2713786069818917,
+      "validation_joint_bce": 0.15116263926029205,
+      "validation_joint_log_loss": 0.15116264143351152
+    }
+  ],
+  "epochs_ran": 6,
+  "estimated_compute_usd_requested_resources": 0.00376384258228948,
+  "hit_epoch_cap": false,
+  "model": "shared_bottom_joint_only",
+  "output_factorization": "click_times_conditional",
+  "parameter_count": 305978,
+  "process_peak_rss_mib_at_run_end": 5126.12109375,
+  "run_wall_seconds": 60.982543459,
+  "seed": 43,
+  "test_joint": {
+    "average_precision": 0.27701002406590125,
+    "brier_score": 0.03978698392726976,
+    "ece_10_bins": 0.00048518747802134987,
+    "log_loss": 0.1521197899285031
+  },
+  "training_loss": "joint_bce_only",
+  "training_seconds": 60.85115520799991,
+  "validation_joint": {
+    "average_precision": 0.2712290217082701,
+    "brier_score": 0.0397251312517918,
+    "ece_10_bins": 0.0008012153316298556,
+    "log_loss": 0.15105067129516864
+  }
+}

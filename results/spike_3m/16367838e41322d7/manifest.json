@@ -1,0 +1,207 @@
+{
+  "artifact_scope": "Saved evaluation rows and predictions support new metrics and slices on these rows and fields without retraining",
+  "config": {
+    "additional_train_gzip_sha256": "7cd5ac3b5ce72ff46f46a26470653979e042cfe7edfa32a3a1518b714d401ef4",
+    "additional_train_volume_path": "/data/train_extra_2300001_seed_43_7cd5ac3b5ce72ff4.tsv.gz",
+    "checkpoint_selection": "minimum validation joint BCE (LogLoss)",
+    "code_sha256": {
+      "models.py": "963c964a33eae6bf1e073d181f32c781253168676e4f9a6c339f4cdeae2eb009",
+      "spike.py": "14de35252b577059783def8409b48b55e1dded083053c1547a416032abff56bc",
+      "train.py": "b55dc2fddc9e1717cf81d738a1a5d1a31a36faa2105e6dfee8369f4df2b933c3"
+    },
+    "conversion_id_scope": {
+      "published_headline": "45K conversions",
+      "reason": "Observed conversion_id values exceed the headline count and some values occur with multiple users or conversion timestamps",
+      "source": "https://ailab.criteo.com/criteo-attribution-modeling-bidding-dataset/",
+      "status": "unresolved"
+    },
+    "cost_estimate_basis": {
+      "actual_billing_verified": false,
+      "cpu_usd_per_core_second": 1.31e-05,
+      "estimate_scope": "requested resources times function wall time; actual usage and billing may differ",
+      "memory_usd_per_gib_second": 2.22e-06,
+      "pricing_url": "https://modal.com/pricing"
+    },
+    "evaluation_scope": "retrospective impression-time split on one subsampled month",
+    "experiment": "three-million-row training-only scale spike",
+    "feature_timing_scope": "Criteo describes campaign and cat1-cat9 as display context usable for prediction; anonymization prevents independent proof of construction time",
+    "features": [
+      "campaign",
+      "cat1",
+      "cat2",
+      "cat3",
+      "cat4",
+      "cat5",
+      "cat6",
+      "cat7",
+      "cat8",
+      "cat9"
+    ],
+    "hyperparameters": {
+      "batch_size": 1024,
+      "embedding_dimension": 8,
+      "learning_rate": 0.003,
+      "max_epochs": 12,
+      "mmoe_expert_width": 32,
+      "mmoe_experts": 3,
+      "patience": 3,
+      "shared_bottom_widths": [
+        64,
+        32
+      ],
+      "weight_decay": 1e-05
+    },
+    "label_definition": "joint = click * conversion within 30 days after impression",
+    "model_recipes": {
+      "direct_joint_mlp": "joint_bce_only",
+      "linear_two_head": "click_bce_plus_joint_bce",
+      "mmoe_3_experts": "click_bce_plus_joint_bce",
+      "shared_bottom": "click_bce_plus_joint_bce",
+      "shared_bottom_joint_only": "joint_bce_only"
+    },
+    "original_evaluation_rows_sha256": "1fa3a8c02501ee89baa9bfc0ec8eb29c51b63a05deb5914e9ccd68ca65f0db52",
+    "original_sample_gzip_sha256": "175d5ec4018b840a3048783acd347879984b1f7e0e3e6d89319744889b09a2b5",
+    "packages": {
+      "python": "3.11.12",
+      "scikit_learn": "1.9.1",
+      "torch": "2.15.0+cpu"
+    },
+    "primary_comparison": "validation joint average_precision",
+    "probability_guardrail": "validation joint log_loss",
+    "resources": {
+      "cpu_cores_requested": 2.0,
+      "function_timeout_seconds": 7200,
+      "memory_mib_requested": 16384
+    },
+    "sampling_code_sha256": "5a9f9dffc9818ccd6801db5083d2cdaee325632d58f58c08d079a05f06d560a4",
+    "secondary_metrics": [
+      "brier_score",
+      "ece_10_bins"
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "source_audit_code_sha256": "4f75f8f0eddfd328a71377abd150b69b4e33607aa2eed29f27f7210c556bb0cd",
+    "source_gzip_sha256": "94ac7a465564349bc7ba008602211d5990a3c53cc133abc0aadef61ea2391a98",
+    "source_revision": "904188a63cbad78bee43cd26ff5ee4ac77903986",
+    "split_boundaries_seconds": [
+      1848783,
+      2269327
+    ],
+    "splits": {
+      "test": {
+        "click_positive": 54835,
+        "click_prevalence": 0.36556666666666665,
+        "joint_positive": 7243,
+        "joint_prevalence": 0.048286666666666665,
+        "rows": 150000,
+        "unknown_category_counts": {
+          "campaign": 0,
+          "cat1": 0,
+          "cat2": 0,
+          "cat3": 1714,
+          "cat4": 0,
+          "cat5": 0,
+          "cat6": 0,
+          "cat7": 1443,
+          "cat8": 0,
+          "cat9": 0
+        },
+        "unknown_category_rates": {
+          "campaign": 0.0,
+          "cat1": 0.0,
+          "cat2": 0.0,
+          "cat3": 0.011426666666666667,
+          "cat4": 0.0,
+          "cat5": 0.0,
+          "cat6": 0.0,
+          "cat7": 0.00962,
+          "cat8": 0.0,
+          "cat9": 0.0
+        }
+      },
+      "train": {
+        "click_positive": 1075942,
+        "click_prevalence": 0.3586473333333333,
+        "joint_positive": 147358,
+        "joint_prevalence": 0.049119333333333334,
+        "rows": 3000000,
+        "unknown_category_counts": {
+          "campaign": 0,
+          "cat1": 0,
+          "cat2": 0,
+          "cat3": 0,
+          "cat4": 0,
+          "cat5": 0,
+          "cat6": 0,
+          "cat7": 0,
+          "cat8": 0,
+          "cat9": 0
+        },
+        "unknown_category_rates": {
+          "campaign": 0.0,
+          "cat1": 0.0,
+          "cat2": 0.0,
+          "cat3": 0.0,
+          "cat4": 0.0,
+          "cat5": 0.0,
+          "cat6": 0.0,
+          "cat7": 0.0,
+          "cat8": 0.0,
+          "cat9": 0.0
+        }
+      },
+      "validation": {
+        "click_positive": 55514,
+        "click_prevalence": 0.3700908660608929,
+        "joint_positive": 7217,
+        "joint_prevalence": 0.04811301257991613,
+        "rows": 150001,
+        "unknown_category_counts": {
+          "campaign": 0,
+          "cat1": 0,
+          "cat2": 0,
+          "cat3": 506,
+          "cat4": 0,
+          "cat5": 0,
+          "cat6": 0,
+          "cat7": 1030,
+          "cat8": 0,
+          "cat9": 0
+        },
+        "unknown_category_rates": {
+          "campaign": 0.0,
+          "cat1": 0.0,
+          "cat2": 0.0,
+          "cat3": 0.0033733108445943693,
+          "cat4": 0.0,
+          "cat5": 0.0,
+          "cat6": 0.0,
+          "cat7": 0.006866620889194072,
+          "cat8": 0.0,
+          "cat9": 0.0
+        }
+      }
+    },
+    "test_scope": "exploratory; this fixed test slice was viewed in prior runs",
+    "unknown_embedding_strategy": "shared fixed zero index 0",
+    "vocabulary_field_sizes": {
+      "campaign": 675,
+      "cat1": 9,
+      "cat2": 66,
+      "cat3": 1788,
+      "cat4": 19,
+      "cat5": 51,
+      "cat6": 30,
+      "cat7": 34651,
+      "cat8": 11,
+      "cat9": 30
+    },
+    "vocabulary_size": 37331
+  },
+  "config_sha256": "16367838e41322d78a5a09cbffeab2739a88a0ea25e2d5ddd845a87947a7a1e5",
+  "created_utc": "2026-11-10T00:38:04.020998+00:00",
+  "evaluation_rows_tsv_gzip_sha256": "6e494848dfab183249ed19bcb1d4e8479335570f6524cd53875812ef963a4cda"
+}

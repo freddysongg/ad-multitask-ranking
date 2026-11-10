@@ -1,0 +1,30 @@
+{
+  "target_manifest_sha256": "e81caaee366216a7e165ddbca435d7b8b5c629c503d9e2fb1467d5fea7e75382",
+  "config_sha256": "16367838e41322d78a5a09cbffeab2739a88a0ea25e2d5ddd845a87947a7a1e5",
+  "checkpoint_selection_clarification": {
+    "effective_rule": "Select a checkpoint only when validation joint BCE is more than 0.00001 below the best selected validation joint BCE; the first epoch is selected from an initial infinity.",
+    "source": "train.py:should_select_joint_checkpoint",
+    "saved_runs_checked": 15,
+    "all_saved_selected_epochs_follow_effective_rule": true,
+    "later_literal_minimum_cases": [
+      {
+        "model": "linear_two_head",
+        "seed": 43,
+        "selected_epoch": 3,
+        "selected_validation_joint_bce": 0.15211260318756104,
+        "later_literal_minimum_epoch": 6,
+        "later_literal_minimum_validation_joint_bce": 0.15210598707199097,
+        "selected_minus_later_literal_minimum_bce": 0.000006616115570068359
+      },
+      {
+        "model": "shared_bottom",
+        "seed": 43,
+        "selected_epoch": 7,
+        "selected_validation_joint_bce": 0.15083597600460052,
+        "later_literal_minimum_epoch": 9,
+        "later_literal_minimum_validation_joint_bce": 0.15082797408103943,
+        "selected_minus_later_literal_minimum_bce": 0.000008001923561096191
+      }
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "completed": {
+    "direct_joint_mlp_seed_42": {
+      "metrics": {
+        "path": "direct_joint_mlp_seed_42_metrics.json",
+        "sha256": "5d228f6aaa19e4f8704804ee4b81c1b1e4f2d94b9601eefc9a1a1e35a10c3f18"
+      },
+      "predictions": {
+        "path": "direct_joint_mlp_seed_42_predictions.tsv.gz",
+        "sha256": "0ff085db121bf7b8387551a184c4cd753d8fdc7e6e6d828318624b63c6ef3f64"
+      }
+    },
+    "direct_joint_mlp_seed_43": {
+      "metrics": {
+        "path": "direct_joint_mlp_seed_43_metrics.json",
+        "sha256": "95376fc967c0e7042021474a88ae9d608e04fe026ded9a07ea1de01fd6113ea8"
+      },
+      "predictions": {
+        "path": "direct_joint_mlp_seed_43_predictions.tsv.gz",
+        "sha256": "6fbcac75718f5723fb6c82a0e9ec8ece4abd277ae42bbcd41fd7463f4c88bbf4"
+      }
+    },
+    "direct_joint_mlp_seed_44": {
+      "metrics": {
+        "path": "direct_joint_mlp_seed_44_metrics.json",
+        "sha256": "ebe834149f9724929cb8259b1e0c886730b41dc2b41fdfbbf946864389084af5"
+      },
+      "predictions": {
+        "path": "direct_joint_mlp_seed_44_predictions.tsv.gz",
+        "sha256": "477c386a0cb6bf9b1481a0ad5c9ef43eb13a6cb0ec190c8b666a512bf35c5750"
+      }
+    },
+    "linear_two_head_seed_42": {
+      "metrics": {
+        "path": "linear_two_head_seed_42_metrics.json",
+        "sha256": "1fc158b8a12bd7df24ad0d9cd1a4bd3e89c8cf706d762260fe3bdca04a0d09fe"
+      },
+      "predictions": {
+        "path": "linear_two_head_seed_42_predictions.tsv.gz",
+        "sha256": "b6c99f3dd1186f31cb77b8c5d0e74348b7cd82cd7c7bb4ca5b617d6c5501ef54"
+      }
+    },
+    "linear_two_head_seed_43": {
+      "metrics": {
+        "path": "linear_two_head_seed_43_metrics.json",
+        "sha256": "54f79b70ea4610b5d9c13aee1b13d12b9dff91dac912999371fdc6d6c5352f86"
+      },
+      "predictions": {
+        "path": "linear_two_head_seed_43_predictions.tsv.gz",
+        "sha256": "fb12cd95fdd27c9ecd0851c1c205a54a34daa33bb95659a895e3b4d9bfe9c889"
+      }
+    },
+    "linear_two_head_seed_44": {
+      "metrics": {
+        "path": "linear_two_head_seed_44_metrics.json",
+        "sha256": "16448939076de91c40819ff8ae77b1bebfc10fa3e1724014f2d0abc5a69203e5"
+      },
+      "predictions": {
+        "path": "linear_two_head_seed_44_predictions.tsv.gz",
+        "sha256": "e915a25cf4b9c8c39462985d1f5cd14c9974848e42f4ccc7f1fad9b259e7bb03"
+      }
+    },
+    "mmoe_3_experts_seed_42": {
+      "metrics": {
+        "path": "mmoe_3_experts_seed_42_metrics.json",
+        "sha256": "9335feea7f05577c12eabb2bce8fde994dc7448ebbde06d575c07824177642f5"
+      },
+      "predictions": {
+        "path": "mmoe_3_experts_seed_42_predictions.tsv.gz",
+        "sha256": "f7b0dfb51441374fe4a362a6cade1019df1ea2b2889892bab5444d76887cfb99"
+      }
+    },
+    "mmoe_3_experts_seed_43": {
+      "metrics": {
+        "path": "mmoe_3_experts_seed_43_metrics.json",
+        "sha256": "4b03435e8558befc9fd9e38706c07619b1989eb8a234772f2c1da364f641636b"
+      },
+      "predictions": {
+        "path": "mmoe_3_experts_seed_43_predictions.tsv.gz",
+        "sha256": "bf5e5148b1e3d28c4e8245ca36dcd3d4426c02fb6fb32bad2a861a5e769de601"
+      }
+    },
+    "mmoe_3_experts_seed_44": {
+      "metrics": {
+        "path": "mmoe_3_experts_seed_44_metrics.json",
+        "sha256": "23c84566de9442501e492cdacec6d5cdb41696e2c9c6fc93dd9668835e8bafc6"
+      },
+      "predictions": {
+        "path": "mmoe_3_experts_seed_44_predictions.tsv.gz",
+        "sha256": "dd8534b2acd17b0c6bcf2d22d7236c95869f00831f88f4febcb0396680161cd5"
+      }
+    },
+    "shared_bottom_joint_only_seed_42": {
+      "metrics": {
+        "path": "shared_bottom_joint_only_seed_42_metrics.json",
+        "sha256": "16c5f03005bcf0e960e90e410e63e57dccaafe051372aaa4915265ed15ee1d3b"
+      },
+      "predictions": {
+        "path": "shared_bottom_joint_only_seed_42_predictions.tsv.gz",
+        "sha256": "14ed33f0d20b18bb7dd867e991f8ef16d0459d4bf5fb8676c2d57d68b48338e9"
+      }
+    },
+    "shared_bottom_joint_only_seed_43": {
+      "metrics": {
+        "path": "shared_bottom_joint_only_seed_43_metrics.json",
+        "sha256": "91f39a58d8f350f18c489e62aa0418100d3bb4d89291ba3b030490ff749e7225"
+      },
+      "predictions": {
+        "path": "shared_bottom_joint_only_seed_43_predictions.tsv.gz",
+        "sha256": "a58c379b26222d2ddd0cf2b1b736b8576ac89d7dfd6b73e28bbe0d35bb562a2d"
+      }
+    },
+    "shared_bottom_joint_only_seed_44": {
+      "metrics": {
+        "path": "shared_bottom_joint_only_seed_44_metrics.json",
+        "sha256": "641488785f60ea4e54a5b4bc2317303b9e88df146d436cada340d90b6cceb111"
+      },
+      "predictions": {
+        "path": "shared_bottom_joint_only_seed_44_predictions.tsv.gz",
+        "sha256": "d59aa6f3a5b3dd860e3c7b4b02a14597b8f9cd914a69734bcc443a53f3d8dcca"
+      }
+    },
+    "shared_bottom_seed_42": {
+      "metrics": {
+        "path": "shared_bottom_seed_42_metrics.json",
+        "sha256": "6be3d92c246e13ec57bc66273496624cf74200fb5ba0ec414b942b2f2cd67812"
+      },
+      "predictions": {
+        "path": "shared_bottom_seed_42_predictions.tsv.gz",
+        "sha256": "b454772faa224a37a9438fd9b86367afa06dda06e45e7ec207f97e61ad0b603f"
+      }
+    },
+    "shared_bottom_seed_43": {
+      "metrics": {
+        "path": "shared_bottom_seed_43_metrics.json",
+        "sha256": "c5fc3c466256ecde73e6363b5d298bbae0a9079a0155884a0497bcfce4e82ae2"
+      },
+      "predictions": {
+        "path": "shared_bottom_seed_43_predictions.tsv.gz",
+        "sha256": "8bbbffba158b9fbee0abb947e1b74d07f356fceb2546a5769b77b3944e3939a1"
+      }
+    },
+    "shared_bottom_seed_44": {
+      "metrics": {
+        "path": "shared_bottom_seed_44_metrics.json",
+        "sha256": "e0e944f4fe4480a695fb516bd1b1fb7e759b332fd36d4267ac48741487130a54"
+      },
+      "predictions": {
+        "path": "shared_bottom_seed_44_predictions.tsv.gz",
+        "sha256": "f62d9478c79fcb955896814e013f2a4791d29caa497e3e1210ecec8b169e8476"
+      }
+    }
+  },
+  "config_sha256": "16367838e41322d78a5a09cbffeab2739a88a0ea25e2d5ddd845a87947a7a1e5",
+  "status": "complete"
+}

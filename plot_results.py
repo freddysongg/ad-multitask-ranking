@@ -6,6 +6,7 @@ Matplotlib is installed only in the remote image, so local import checks skip it
 # pylint: disable=import-error
 
 import io
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -29,6 +30,7 @@ CONTROL_MODELS = (
 METRICS = ("average_precision", "log_loss")
 CURVE_SELECTION = "minimum validation click BCE plus joint BCE"
 CONTROL_SELECTION = "minimum validation joint BCE (LogLoss)"
+SCALE_TRAIN_SIZES = (699999, 3000000)
 COLORS = {
     "linear_two_head": "#0072B2",
     "shared_bottom": "#E69F00",
@@ -126,6 +128,97 @@ def extract_plot_payload(curve_result: dict, control_result: dict) -> dict:
         for model_name in CONTROL_MODELS
     ]
     return {"curve": curve_rows, "control": control_rows}
+
+
+def extract_scale_plot_payload(
+    control_result: dict,
+    sampling_result: dict,
+    spike_record: dict,
+    summary_sha256: str,
+) -> list[dict]:
+    """Read validation scores only after proving the two runs share evaluation rows."""
+    status = spike_record["status"]
+    manifest = spike_record["manifest"]
+    summary = spike_record["summary"]
+    expected_runs = {
+        f"{model_name}_seed_{seed}"
+        for model_name in CONTROL_MODELS for seed in SEEDS
+    }
+    config = manifest["config"]
+    config_sha256 = hashlib.sha256(
+        json.dumps(config, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    checks = (
+        (
+            status["status"] == "complete" and set(status["completed_runs"]) == expected_runs,
+            "Scale spike is incomplete",
+        ),
+        (status["summary_sha256"] == summary_sha256,
+         "Scale summary hash differs from completed run"),
+        (status["config_sha256"] == config_sha256 == manifest["config_sha256"],
+         "Scale run configuration hash differs"),
+        (
+            config["original_evaluation_rows_sha256"]
+            == sampling_result["original_evaluation_rows_sha256"]
+            and config["original_sample_gzip_sha256"] == control_result["sample_sha256"]
+            and sampling_result["original_sample_gzip_sha256"] == control_result["sample_sha256"],
+            "Scale spike evaluation fingerprint differs",
+        ),
+        (
+            config["source_revision"] == control_result["source_revision"]
+            == sampling_result["source_revision"]
+            and config["source_gzip_sha256"] == sampling_result["source_gzip_sha256"]
+            and config["split_boundaries_seconds"] == control_result["split_boundaries_seconds"]
+            == sampling_result["split_boundaries_seconds"],
+            "Scale spike source or time split differs",
+        ),
+        (
+            config["checkpoint_selection"] == CONTROL_SELECTION
+            == control_result["hyperparameters"]["selection"],
+            "Scale spike checkpoint rule differs",
+        ),
+        (
+            tuple(config["seeds"]) == SEEDS == tuple(control_result["seeds"])
+            and config["features"] == control_result["features"]
+            and set(config["model_recipes"]) == set(CONTROL_MODELS)
+            == set(control_result["models"]) == set(summary["models"]),
+            "Scale spike models, seeds, or features differ",
+        ),
+    )
+    for is_valid, error_message in checks:
+        if not is_valid:
+            raise ValueError(error_message)
+    for model_name in CONTROL_MODELS:
+        if (config["model_recipes"][model_name]
+                != control_result["models"][model_name]["training_loss"]):
+            raise ValueError("Scale spike training recipe differs")
+    for parameter, old_setting in control_result["hyperparameters"].items():
+        if parameter != "selection" and config["hyperparameters"].get(parameter) != old_setting:
+            raise ValueError("Scale spike hyperparameters differ")
+    if (sampling_result["original_train_rows"], sampling_result["expanded_train_rows"],
+            config["splits"]["train"]["rows"]) != (
+                SCALE_TRAIN_SIZES[0], SCALE_TRAIN_SIZES[1], SCALE_TRAIN_SIZES[1]
+            ):
+        raise ValueError("Scale spike training size differs")
+    for split_name in ("validation", "test"):
+        for field in ("rows", "click_positive", "joint_positive"):
+            if config["splits"][split_name][field] != control_result["splits"][split_name][field]:
+                raise ValueError("Scale spike evaluation labels differ")
+    if summary["primary_comparison"] != "validation joint average_precision":
+        raise ValueError("Scale spike primary comparison differs")
+
+    return [
+        {
+            "model": model_name,
+            "train_rows": train_rows,
+            "metrics": _summarize_validation(models[model_name], "aggregate"),
+        }
+        for train_rows, models in (
+            (SCALE_TRAIN_SIZES[0], control_result["models"]),
+            (SCALE_TRAIN_SIZES[1], summary["models"]),
+        )
+        for model_name in CONTROL_MODELS
+    ]
 
 
 def _set_zoomed_limits(axis, summaries: list[dict], metric_name: str, is_horizontal: bool) -> None:
@@ -244,6 +337,56 @@ def _plot_control(control_rows: list[dict]) -> bytes:
     return _save_png(figure)
 
 
+def _plot_scale_spike(scale_rows: list[dict]) -> bytes:
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FormatStrFormatter
+
+    figure, axes = plt.subplots(1, 2, figsize=(15, 6.8))
+    figure.patch.set_facecolor("white")
+    figure.suptitle("Validation joint conversion · training scale", x=0.075,
+                    ha="left", fontsize=18, fontweight="bold", color="#17232D")
+    figure.text(0.075, 0.885,
+                "Same fixed validation rows · all checkpoints selected by validation joint LogLoss",
+                fontsize=11, color="#40515F")
+    for axis, metric_name, title in zip(
+        axes, METRICS, ("Average precision ↑", "LogLoss ↓")
+    ):
+        for position, model_name in enumerate(CONTROL_MODELS):
+            summaries = [row for row in scale_rows if row["model"] == model_name]
+            x_positions = [index + (position - 2) * 0.035 for index in range(2)]
+            means = [row["metrics"][metric_name]["mean"] for row in summaries]
+            deviations = [row["metrics"][metric_name]["sample_sd"] for row in summaries]
+            axis.errorbar(
+                x_positions, means, yerr=deviations, color=COLORS[model_name],
+                marker="D", markersize=6, markeredgecolor="white", markeredgewidth=0.6,
+                linewidth=2, capsize=4, label=LABELS[model_name], zorder=3,
+            )
+            for x_position, row in zip(x_positions, summaries):
+                axis.scatter(
+                    [x_position] * len(SEEDS), row["metrics"][metric_name]["seeds"],
+                    color=COLORS[model_name], alpha=0.38, s=20, zorder=2,
+                )
+        axis.set_title(title, loc="left", fontsize=13, pad=12)
+        axis.set_xticks((0, 1), ("699,999", "3,000,000"))
+        axis.set_xlabel("Training impressions")
+        axis.set_ylabel(f"Validation joint {title}")
+        axis.yaxis.set_major_formatter(FormatStrFormatter("%.4f"))
+        axis.grid(axis="y", color="#DEE5E9", linewidth=0.8)
+        axis.set_axisbelow(True)
+        axis.spines[["top", "right"]].set_visible(False)
+        _set_zoomed_limits(axis, scale_rows, metric_name, is_horizontal=False)
+    axes[1].legend(loc="best", fontsize=8, frameon=False)
+    figure.text(
+        0.075, 0.07,
+        "One retrospective source month · 3 training seeds (42–44) · "
+        "circles = seeds, diamonds = means, whiskers = ±1 seed SD (not confidence intervals)\n"
+        "Vertical axes are zoomed; previously viewed test results are not shown.",
+        fontsize=9, color="#40515F", linespacing=1.6,
+    )
+    figure.subplots_adjust(left=0.075, right=0.97, top=0.83, bottom=0.23, wspace=0.23)
+    return _save_png(figure)
+
+
 @app.function(image=plot_image, cpu=1, memory=1024, timeout=180)
 def render_plots(payload: dict) -> tuple[bytes, bytes]:
     """Render both plots without installing plotting packages on the laptop."""
@@ -251,6 +394,15 @@ def render_plots(payload: dict) -> tuple[bytes, bytes]:
 
     matplotlib.use("Agg")
     return _plot_learning_curve(payload["curve"]), _plot_control(payload["control"])
+
+
+@app.function(image=plot_image, cpu=1, memory=1024, timeout=180)
+def render_scale_spike(scale_rows: list[dict]) -> bytes:
+    """Draw the fixed-evaluation scaling comparison on Modal."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    return _plot_scale_spike(scale_rows)
 
 
 @app.local_entrypoint()
@@ -269,3 +421,27 @@ def main() -> None:
         output_path = RESULTS / filename
         output_path.write_bytes(png_bytes)
         print(f"Wrote {output_path} ({len(png_bytes):,} bytes)")
+
+
+@app.local_entrypoint()
+def scale_spike() -> None:
+    """Render a completed scale spike from saved validation summaries."""
+    control = json.loads((RESULTS / "pilot_1m_single_task_control.json").read_text())
+    sampling = json.loads((RESULTS / "train_3m_sampling.json").read_text())
+    status = json.loads((RESULTS / "spike_3m_status.json").read_text())
+    if status["status"] != "complete":
+        raise ValueError("Scale spike is incomplete")
+    run_directory = RESULTS / "spike_3m" / status["config_sha256"][:16]
+    manifest = json.loads((run_directory / "manifest.json").read_text())
+    summary_bytes = (run_directory / "summary.json").read_bytes()
+    summary = json.loads(summary_bytes)
+    rows = extract_scale_plot_payload(
+        control, sampling, {"status": status, "manifest": manifest, "summary": summary},
+        hashlib.sha256(summary_bytes).hexdigest(),
+    )
+    png_bytes = render_scale_spike.remote(rows)
+    if not png_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("Modal returned invalid scale-spike PNG")
+    output_path = RESULTS / "validation_scale_spike.png"
+    output_path.write_bytes(png_bytes)
+    print(f"Wrote {output_path} ({len(png_bytes):,} bytes)")

@@ -1,0 +1,78 @@
+{
+  "best_epoch": 4,
+  "best_validation_joint_bce": 0.151014044880867,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_objective_mean": 0.15829344702529907,
+      "validation_joint_average_precision": 0.26769014499571625,
+      "validation_joint_bce": 0.15164126455783844,
+      "validation_joint_log_loss": 0.15164127099201838
+    },
+    {
+      "epoch": 2,
+      "train_objective_mean": 0.1546652713247935,
+      "validation_joint_average_precision": 0.2719264998466014,
+      "validation_joint_bce": 0.15130475163459778,
+      "validation_joint_log_loss": 0.15130475266488239
+    },
+    {
+      "epoch": 3,
+      "train_objective_mean": 0.1542293589105606,
+      "validation_joint_average_precision": 0.2713231167831438,
+      "validation_joint_bce": 0.1512763947248459,
+      "validation_joint_log_loss": 0.15127638553547987
+    },
+    {
+      "epoch": 4,
+      "train_objective_mean": 0.1539219702560107,
+      "validation_joint_average_precision": 0.2737565216811686,
+      "validation_joint_bce": 0.151014044880867,
+      "validation_joint_log_loss": 0.15101402969281788
+    },
+    {
+      "epoch": 5,
+      "train_objective_mean": 0.1536561370166143,
+      "validation_joint_average_precision": 0.27190487500568095,
+      "validation_joint_bce": 0.15118715167045593,
+      "validation_joint_log_loss": 0.15118716077008812
+    },
+    {
+      "epoch": 6,
+      "train_objective_mean": 0.15349120927588145,
+      "validation_joint_average_precision": 0.27185899337299546,
+      "validation_joint_bce": 0.1511145383119583,
+      "validation_joint_log_loss": 0.15111454792161483
+    },
+    {
+      "epoch": 7,
+      "train_objective_mean": 0.15335063097731272,
+      "validation_joint_average_precision": 0.2729882860902365,
+      "validation_joint_bce": 0.15111012756824493,
+      "validation_joint_log_loss": 0.15111012387599018
+    }
+  ],
+  "epochs_ran": 7,
+  "estimated_compute_usd_requested_resources": 0.004023636255235516,
+  "hit_epoch_cap": false,
+  "model": "direct_joint_mlp",
+  "output_factorization": "direct_joint",
+  "parameter_count": 305945,
+  "process_peak_rss_mib_at_run_end": 5126.12109375,
+  "run_wall_seconds": 65.19177341599993,
+  "seed": 44,
+  "test_joint": {
+    "average_precision": 0.27800115291168026,
+    "brier_score": 0.03974782970191889,
+    "ece_10_bins": 0.0022328503238785193,
+    "log_loss": 0.1518975806821045
+  },
+  "training_loss": "joint_bce_only",
+  "training_seconds": 65.080030824,
+  "validation_joint": {
+    "average_precision": 0.2737565216811686,
+    "brier_score": 0.03967479339397134,
+    "ece_10_bins": 0.0019143414816232289,
+    "log_loss": 0.15101402969281788
+  }
+}
