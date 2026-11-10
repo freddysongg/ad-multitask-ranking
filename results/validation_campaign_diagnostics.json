@@ -1,0 +1,1884 @@
+{
+  "campaigns": [
+    "15398570",
+    "17686799",
+    "10341182",
+    "6686701",
+    "30801593",
+    "5061834",
+    "15184511",
+    "18975823",
+    "29427842",
+    "28351001",
+    "other"
+  ],
+  "comparison": "click weight 0.25 minus click weight 1 within each campaign and paired seed",
+  "conditional_scope": "post-click conversion among clicked impressions only; not full-space conversion",
+  "coverage": {
+    "other_impressions": 120354,
+    "top_10_impressions": 29647,
+    "total_clicks": 55514,
+    "total_joint_positives": 7217,
+    "validation_impressions": 150001
+  },
+  "paired_candidate_minus_reference": {
+    "10341182": {
+      "click_log_loss": [
+        0.00660724173083671,
+        0.002713729160457201,
+        0.002064049329927875
+      ],
+      "joint_average_precision": [
+        -0.005245991357145763,
+        0.002828568979593382,
+        0.004106062331249549
+      ],
+      "joint_log_loss": [
+        0.003082912265191251,
+        0.0004874895744828023,
+        -0.0013248421249590359
+      ],
+      "post_click_conversion_log_loss": [
+        0.0038678064036880566,
+        0.0028964534114184204,
+        -0.0006896180212124792
+      ]
+    },
+    "15184511": {
+      "click_log_loss": [
+        0.0016251859351885667,
+        0.002260209341248598,
+        -0.0009306636242908395
+      ],
+      "joint_average_precision": [
+        0.004164938604322821,
+        -0.006965181266296472,
+        0.004010751929669765
+      ],
+      "joint_log_loss": [
+        -0.0013037310965794968,
+        0.00013112105704998767,
+        -2.0207837755970015e-05
+      ],
+      "post_click_conversion_log_loss": [
+        4.245864146679157e-05,
+        -0.001987944563660915,
+        0.005035213910877578
+      ]
+    },
+    "15398570": {
+      "click_log_loss": [
+        0.003488924177488917,
+        0.0028372649170285147,
+        0.0009691903740586261
+      ],
+      "joint_average_precision": [
+        0.0055087526007674414,
+        0.003308869513404533,
+        0.011089477605190884
+      ],
+      "joint_log_loss": [
+        -0.0009209241130053725,
+        -0.0003316892513453573,
+        -0.0015724518384479524
+      ],
+      "post_click_conversion_log_loss": [
+        -0.0034907863962501673,
+        -0.00034145706966742795,
+        -0.0025789539539984307
+      ]
+    },
+    "17686799": {
+      "click_log_loss": [
+        0.00419586060482291,
+        -0.000758386285705015,
+        -0.001215532092844751
+      ],
+      "joint_average_precision": [
+        -0.004174320582824055,
+        -0.005258760484698824,
+        -0.003978200553358291
+      ],
+      "joint_log_loss": [
+        0.0003411817643565046,
+        0.00033184100771978253,
+        -3.610284363353422e-05
+      ],
+      "post_click_conversion_log_loss": [
+        -2.766146329227781e-05,
+        2.120223332879867e-05,
+        -0.00012208686366735333
+      ]
+    },
+    "18975823": {
+      "click_log_loss": [
+        0.005040982988297582,
+        0.0035259451084830307,
+        0.0051302705464487675
+      ],
+      "joint_average_precision": [
+        -0.017518403733348314,
+        0.01557474057493849,
+        0.013486723258994082
+      ],
+      "joint_log_loss": [
+        0.001273707571300936,
+        -0.001366811132376966,
+        -0.0005739866200846211
+      ],
+      "post_click_conversion_log_loss": [
+        0.0010180136275552698,
+        -0.0017416710056747942,
+        -0.000362667233363978
+      ]
+    },
+    "28351001": {
+      "click_log_loss": [
+        -0.00021972073239573398,
+        0.004128085395245673,
+        0.0016295574670789348
+      ],
+      "joint_average_precision": [
+        -0.011712596256266805,
+        -0.00013897602685147836,
+        -0.006673417757912581
+      ],
+      "joint_log_loss": [
+        0.001168517224929333,
+        -0.0008741599973602909,
+        0.0006982797076528491
+      ],
+      "post_click_conversion_log_loss": [
+        -0.00033407955831238345,
+        -0.0009532089894624951,
+        0.0020468737312958063
+      ]
+    },
+    "29427842": {
+      "click_log_loss": [
+        -0.003703858210780897,
+        0.0006797781879953613,
+        0.0016432451912355983
+      ],
+      "joint_average_precision": [
+        -0.001552900315267003,
+        -0.007408409206018596,
+        -0.0062230499691251495
+      ],
+      "joint_log_loss": [
+        0.0009776956124334657,
+        -0.0011700117790676978,
+        -0.0003188548526494306
+      ],
+      "post_click_conversion_log_loss": [
+        0.002940054917947188,
+        -0.004343208613740102,
+        -0.002659549408715156
+      ]
+    },
+    "30801593": {
+      "click_log_loss": [
+        0.0008984784907185572,
+        0.0012328006266389968,
+        -0.00014523604147564928
+      ],
+      "joint_average_precision": [
+        0.007298566949176577,
+        -9.902202876477251e-05,
+        0.0023587625289734626
+      ],
+      "joint_log_loss": [
+        -0.0001701335745335486,
+        0.00023764285408178765,
+        -0.00022888564946885182
+      ],
+      "post_click_conversion_log_loss": [
+        0.0003936711658826808,
+        0.0010938758106375235,
+        0.0009120285457641097
+      ]
+    },
+    "5061834": {
+      "click_log_loss": [
+        -0.0002744124116622615,
+        0.0028782559954095843,
+        0.001572360193548672
+      ],
+      "joint_average_precision": [
+        0.0010301457193436364,
+        0.001536958864243404,
+        0.0055304497558531784
+      ],
+      "joint_log_loss": [
+        -0.0010479265519847958,
+        0.0003413438352601328,
+        -0.0014487402472588007
+      ],
+      "post_click_conversion_log_loss": [
+        -0.0010948107939570129,
+        -0.0009672595765581882,
+        -0.005456422770771074
+      ]
+    },
+    "6686701": {
+      "click_log_loss": [
+        0.001955311753075728,
+        0.002101056442730176,
+        -0.00047848776221748324
+      ],
+      "joint_average_precision": [
+        0.010901074590481646,
+        0.004585122972145916,
+        -0.00519745091469595
+      ],
+      "joint_log_loss": [
+        -0.0031494570870085337,
+        -0.00014669858716523376,
+        -1.5813647379292473e-05
+      ],
+      "post_click_conversion_log_loss": [
+        -0.00464440581043854,
+        -0.00047401587789563937,
+        -0.0027308479908122463
+      ]
+    },
+    "other": {
+      "click_log_loss": [
+        0.0014339090371027208,
+        0.0018202939239337912,
+        0.0009938603454479056
+      ],
+      "joint_average_precision": [
+        0.0010884137999795374,
+        0.0011898436901127685,
+        0.0013400429129592495
+      ],
+      "joint_log_loss": [
+        -0.00011162752763893558,
+        -0.0002205850000078502,
+        -4.325678871955341e-05
+      ],
+      "post_click_conversion_log_loss": [
+        -0.0007008321289301289,
+        -0.0003339031867075626,
+        0.0003372576310681219
+      ]
+    }
+  },
+  "provenance": {
+    "ablation_config_sha256": "623d89b5ff1c47d199c4d2245e8d81179334c1de9d059a685833433ffb05a0f8",
+    "ablation_index_sha256": "f167932e2cb3abac819d49c159264afaa333fe7fcdc5e807372bf7b061d0d36d",
+    "ablation_manifest_sha256": "be6f60abee1b8556da9da0abff9011b68aeb82fa27b85ea7f76d6045a9713d7a",
+    "code_sha256": "48562b7aadeb7ee2dfc02dd2a9ff737a385a35772ed0b2cb0233c0fc37a96dae",
+    "validation_rows_sha256": "d004d50bb522c9eaa7fbc768494bbb5674e5b03f8df0a7eeac894a668901a721"
+  },
+  "runs": {
+    "click_weight_0p25_seed_42": {
+      "10341182": {
+        "click": {
+          "average_precision": 0.6701117091235534,
+          "log_loss": 0.6239589122905034,
+          "mean_predicted_probability": 0.4361944878507332
+        },
+        "click_prevalence": 0.4691903840840011,
+        "clicks": 1698,
+        "impressions": 3619,
+        "joint": {
+          "average_precision": 0.4490821951494088,
+          "log_loss": 0.2780983810025912,
+          "mean_predicted_probability": 0.1020360262112256
+        },
+        "joint_positives": 446,
+        "joint_prevalence": 0.12323846366399557,
+        "post_click_conversion": {
+          "average_precision": 0.7599127738502864,
+          "log_loss": 0.3426613074446189,
+          "mean_predicted_probability": 0.23226185410841654,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.2626619552414605
+      },
+      "15184511": {
+        "click": {
+          "average_precision": 0.5544488066747477,
+          "log_loss": 0.5935030959176826,
+          "mean_predicted_probability": 0.3481120322596355
+        },
+        "click_prevalence": 0.3492741246797609,
+        "clicks": 818,
+        "impressions": 2342,
+        "joint": {
+          "average_precision": 0.3538244006102074,
+          "log_loss": 0.3458639968757077,
+          "mean_predicted_probability": 0.12407893501898158
+        },
+        "joint_positives": 326,
+        "joint_prevalence": 0.13919726729291204,
+        "post_click_conversion": {
+          "average_precision": 0.7282266072000108,
+          "log_loss": 0.5365569963389385,
+          "mean_predicted_probability": 0.3573735734532995,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.39853300733496333
+      },
+      "15398570": {
+        "click": {
+          "average_precision": 0.5410265449017432,
+          "log_loss": 0.5857576324568047,
+          "mean_predicted_probability": 0.3711587792665757
+        },
+        "click_prevalence": 0.33468104222821204,
+        "clicks": 1490,
+        "impressions": 4452,
+        "joint": {
+          "average_precision": 0.242511471113623,
+          "log_loss": 0.1779023093321491,
+          "mean_predicted_probability": 0.06285443517339141
+        },
+        "joint_positives": 249,
+        "joint_prevalence": 0.05592991913746631,
+        "post_click_conversion": {
+          "average_precision": 0.4715924817625278,
+          "log_loss": 0.36209061508824325,
+          "mean_predicted_probability": 0.1753281663150717,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.16711409395973154
+      },
+      "17686799": {
+        "click": {
+          "average_precision": 0.4544795742676224,
+          "log_loss": 0.5860742937889402,
+          "mean_predicted_probability": 0.26833116246861294
+        },
+        "click_prevalence": 0.30500136649357745,
+        "clicks": 1116,
+        "impressions": 3659,
+        "joint": {
+          "average_precision": 0.06162324156032193,
+          "log_loss": 0.07512880598119032,
+          "mean_predicted_probability": 0.012674112528610651
+        },
+        "joint_positives": 57,
+        "joint_prevalence": 0.01557802678327412,
+        "post_click_conversion": {
+          "average_precision": 0.13050694669986385,
+          "log_loss": 0.1898081944034512,
+          "mean_predicted_probability": 0.04707927616792119,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.051075268817204304
+      },
+      "18975823": {
+        "click": {
+          "average_precision": 0.6491493906518968,
+          "log_loss": 0.6492321798841756,
+          "mean_predicted_probability": 0.47065859312240943
+        },
+        "click_prevalence": 0.48501953973078593,
+        "clicks": 1117,
+        "impressions": 2303,
+        "joint": {
+          "average_precision": 0.18384831028888854,
+          "log_loss": 0.17595668188827462,
+          "mean_predicted_probability": 0.057257479170704915
+        },
+        "joint_positives": 119,
+        "joint_prevalence": 0.05167173252279635,
+        "post_click_conversion": {
+          "average_precision": 0.3391014650220413,
+          "log_loss": 0.28295428447715787,
+          "mean_predicted_probability": 0.12039378151555132,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.10653536257833482
+      },
+      "28351001": {
+        "click": {
+          "average_precision": 0.8156008201662344,
+          "log_loss": 0.5897964939198986,
+          "mean_predicted_probability": 0.6068731605375031
+        },
+        "click_prevalence": 0.6515524889107935,
+        "clicks": 1322,
+        "impressions": 2029,
+        "joint": {
+          "average_precision": 0.3781841649657536,
+          "log_loss": 0.295772663992655,
+          "mean_predicted_probability": 0.10102305480587939
+        },
+        "joint_positives": 241,
+        "joint_prevalence": 0.11877772301626417,
+        "post_click_conversion": {
+          "average_precision": 0.46929625200600167,
+          "log_loss": 0.37853963290832304,
+          "mean_predicted_probability": 0.1662094893230157,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.18229954614220878
+      },
+      "29427842": {
+        "click": {
+          "average_precision": 0.4945972712032506,
+          "log_loss": 0.58542598767476,
+          "mean_predicted_probability": 0.32860677399587235
+        },
+        "click_prevalence": 0.32047347654537484,
+        "clicks": 731,
+        "impressions": 2281,
+        "joint": {
+          "average_precision": 0.1700907763952595,
+          "log_loss": 0.19281153187653355,
+          "mean_predicted_probability": 0.055779409749782086
+        },
+        "joint_positives": 126,
+        "joint_prevalence": 0.05523893029373082,
+        "post_click_conversion": {
+          "average_precision": 0.38641833753335947,
+          "log_loss": 0.40232496133588125,
+          "mean_predicted_probability": 0.16253043167450723,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.17236662106703146
+      },
+      "30801593": {
+        "click": {
+          "average_precision": 0.5141598965414159,
+          "log_loss": 0.6480092080587807,
+          "mean_predicted_probability": 0.3783655459522154
+        },
+        "click_prevalence": 0.3986090775988287,
+        "clicks": 1089,
+        "impressions": 2732,
+        "joint": {
+          "average_precision": 0.2159435717995021,
+          "log_loss": 0.17972925348847746,
+          "mean_predicted_probability": 0.05279522807727497
+        },
+        "joint_positives": 147,
+        "joint_prevalence": 0.05380673499267936,
+        "post_click_conversion": {
+          "average_precision": 0.4415607589301517,
+          "log_loss": 0.31633327873209804,
+          "mean_predicted_probability": 0.13837583696027927,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.1349862258953168
+      },
+      "5061834": {
+        "click": {
+          "average_precision": 0.4188827437803838,
+          "log_loss": 0.5838413351224772,
+          "mean_predicted_probability": 0.27746163471303625
+        },
+        "click_prevalence": 0.29540316503391106,
+        "clicks": 784,
+        "impressions": 2654,
+        "joint": {
+          "average_precision": 0.0812853522111218,
+          "log_loss": 0.14360809636831157,
+          "mean_predicted_probability": 0.03354485505799178
+        },
+        "joint_positives": 92,
+        "joint_prevalence": 0.0346646571213263,
+        "post_click_conversion": {
+          "average_precision": 0.23565544507071493,
+          "log_loss": 0.34087828449341345,
+          "mean_predicted_probability": 0.123221143303749,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.11734693877551021
+      },
+      "6686701": {
+        "click": {
+          "average_precision": 0.5667026049378471,
+          "log_loss": 0.6293105164888325,
+          "mean_predicted_probability": 0.36929425867420246
+        },
+        "click_prevalence": 0.3982102908277405,
+        "clicks": 1424,
+        "impressions": 3576,
+        "joint": {
+          "average_precision": 0.15386216493180513,
+          "log_loss": 0.09483182602919467,
+          "mean_predicted_probability": 0.03342357285457032
+        },
+        "joint_positives": 85,
+        "joint_prevalence": 0.02376957494407159,
+        "post_click_conversion": {
+          "average_precision": 0.25549662540473533,
+          "log_loss": 0.19611381759740443,
+          "mean_predicted_probability": 0.08654885106045608,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.059691011235955056
+      },
+      "other": {
+        "click": {
+          "average_precision": 0.5517206669713401,
+          "log_loss": 0.6062397291570328,
+          "mean_predicted_probability": 0.3495041755828616
+        },
+        "click_prevalence": 0.3649650198580853,
+        "clicks": 43925,
+        "impressions": 120354,
+        "joint": {
+          "average_precision": 0.2641286131051476,
+          "log_loss": 0.14164175596907264,
+          "mean_predicted_probability": 0.04329240187823582
+        },
+        "joint_positives": 5329,
+        "joint_prevalence": 0.04427771407680675,
+        "post_click_conversion": {
+          "average_precision": 0.5242654322416969,
+          "log_loss": 0.2661794054782703,
+          "mean_predicted_probability": 0.12353739886423655,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.12132043255549231
+      }
+    },
+    "click_weight_0p25_seed_43": {
+      "10341182": {
+        "click": {
+          "average_precision": 0.6707700250576146,
+          "log_loss": 0.6212662896125012,
+          "mean_predicted_probability": 0.45159495100646624
+        },
+        "click_prevalence": 0.4691903840840011,
+        "clicks": 1698,
+        "impressions": 3619,
+        "joint": {
+          "average_precision": 0.44595431940858365,
+          "log_loss": 0.2756460422704812,
+          "mean_predicted_probability": 0.11625537315150851
+        },
+        "joint_positives": 446,
+        "joint_prevalence": 0.12323846366399557,
+        "post_click_conversion": {
+          "average_precision": 0.750302037161142,
+          "log_loss": 0.34136499628107747,
+          "mean_predicted_probability": 0.24811682782296873,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.2626619552414605
+      },
+      "15184511": {
+        "click": {
+          "average_precision": 0.5530626915304009,
+          "log_loss": 0.5921914487848046,
+          "mean_predicted_probability": 0.37392679818553565
+        },
+        "click_prevalence": 0.3492741246797609,
+        "clicks": 818,
+        "impressions": 2342,
+        "joint": {
+          "average_precision": 0.35831978417380606,
+          "log_loss": 0.3442355253439572,
+          "mean_predicted_probability": 0.13994837518507833
+        },
+        "joint_positives": 326,
+        "joint_prevalence": 0.13919726729291204,
+        "post_click_conversion": {
+          "average_precision": 0.7409255495743455,
+          "log_loss": 0.5338256344120541,
+          "mean_predicted_probability": 0.3703842020769242,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.39853300733496333
+      },
+      "15398570": {
+        "click": {
+          "average_precision": 0.5399051152324059,
+          "log_loss": 0.5867778323061996,
+          "mean_predicted_probability": 0.3742586749271964
+        },
+        "click_prevalence": 0.33468104222821204,
+        "clicks": 1490,
+        "impressions": 4452,
+        "joint": {
+          "average_precision": 0.247359473907491,
+          "log_loss": 0.17764718496207996,
+          "mean_predicted_probability": 0.0645077688957006
+        },
+        "joint_positives": 249,
+        "joint_prevalence": 0.05592991913746631,
+        "post_click_conversion": {
+          "average_precision": 0.47306126712430757,
+          "log_loss": 0.36322284041390346,
+          "mean_predicted_probability": 0.18364027839578473,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.16711409395973154
+      },
+      "17686799": {
+        "click": {
+          "average_precision": 0.45781688282243105,
+          "log_loss": 0.5811626704492614,
+          "mean_predicted_probability": 0.294441711110727
+        },
+        "click_prevalence": 0.30500136649357745,
+        "clicks": 1116,
+        "impressions": 3659,
+        "joint": {
+          "average_precision": 0.0630521681978708,
+          "log_loss": 0.07455452351888685,
+          "mean_predicted_probability": 0.013762931279310192
+        },
+        "joint_positives": 57,
+        "joint_prevalence": 0.01557802678327412,
+        "post_click_conversion": {
+          "average_precision": 0.1387945135432497,
+          "log_loss": 0.188865243117093,
+          "mean_predicted_probability": 0.04770326480488247,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.051075268817204304
+      },
+      "18975823": {
+        "click": {
+          "average_precision": 0.6605299448861551,
+          "log_loss": 0.6440089776020502,
+          "mean_predicted_probability": 0.4799441709836255
+        },
+        "click_prevalence": 0.48501953973078593,
+        "clicks": 1117,
+        "impressions": 2303,
+        "joint": {
+          "average_precision": 0.20007234419262218,
+          "log_loss": 0.1747450761285933,
+          "mean_predicted_probability": 0.055671210800505015
+        },
+        "joint_positives": 119,
+        "joint_prevalence": 0.05167173252279635,
+        "post_click_conversion": {
+          "average_precision": 0.3519310017794401,
+          "log_loss": 0.2798658062894621,
+          "mean_predicted_probability": 0.11661057416184478,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.10653536257833482
+      },
+      "28351001": {
+        "click": {
+          "average_precision": 0.8138721102066444,
+          "log_loss": 0.5887205952058644,
+          "mean_predicted_probability": 0.6105543500158574
+        },
+        "click_prevalence": 0.6515524889107935,
+        "clicks": 1322,
+        "impressions": 2029,
+        "joint": {
+          "average_precision": 0.3889421155145097,
+          "log_loss": 0.29048919785868016,
+          "mean_predicted_probability": 0.1168304333686388
+        },
+        "joint_positives": 241,
+        "joint_prevalence": 0.11877772301626417,
+        "post_click_conversion": {
+          "average_precision": 0.4822689982077377,
+          "log_loss": 0.37354112688176294,
+          "mean_predicted_probability": 0.1895324235577468,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.18229954614220878
+      },
+      "29427842": {
+        "click": {
+          "average_precision": 0.4894709794524625,
+          "log_loss": 0.5878233314946063,
+          "mean_predicted_probability": 0.3376181193042329
+        },
+        "click_prevalence": 0.32047347654537484,
+        "clicks": 731,
+        "impressions": 2281,
+        "joint": {
+          "average_precision": 0.15639955625558696,
+          "log_loss": 0.1926562708884595,
+          "mean_predicted_probability": 0.060105029245377556
+        },
+        "joint_positives": 126,
+        "joint_prevalence": 0.05523893029373082,
+        "post_click_conversion": {
+          "average_precision": 0.39401723848785686,
+          "log_loss": 0.40049074185578354,
+          "mean_predicted_probability": 0.17342333972948215,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.17236662106703146
+      },
+      "30801593": {
+        "click": {
+          "average_precision": 0.5109878466691332,
+          "log_loss": 0.649682822088354,
+          "mean_predicted_probability": 0.38814519537479164
+        },
+        "click_prevalence": 0.3986090775988287,
+        "clicks": 1089,
+        "impressions": 2732,
+        "joint": {
+          "average_precision": 0.20423137399227267,
+          "log_loss": 0.18033163350658246,
+          "mean_predicted_probability": 0.05150056165308278
+        },
+        "joint_positives": 147,
+        "joint_prevalence": 0.05380673499267936,
+        "post_click_conversion": {
+          "average_precision": 0.43797308920172734,
+          "log_loss": 0.316013860107975,
+          "mean_predicted_probability": 0.12977690031272032,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.1349862258953168
+      },
+      "5061834": {
+        "click": {
+          "average_precision": 0.4158161094034282,
+          "log_loss": 0.5841172703845737,
+          "mean_predicted_probability": 0.28661141551879443
+        },
+        "click_prevalence": 0.29540316503391106,
+        "clicks": 784,
+        "impressions": 2654,
+        "joint": {
+          "average_precision": 0.08080863175326712,
+          "log_loss": 0.14417595229506505,
+          "mean_predicted_probability": 0.03196031770157644
+        },
+        "joint_positives": 92,
+        "joint_prevalence": 0.0346646571213263,
+        "post_click_conversion": {
+          "average_precision": 0.2673818412500032,
+          "log_loss": 0.3375547459677639,
+          "mean_predicted_probability": 0.11434669226560867,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.11734693877551021
+      },
+      "6686701": {
+        "click": {
+          "average_precision": 0.5681809130113299,
+          "log_loss": 0.6261311418364504,
+          "mean_predicted_probability": 0.40264717609490325
+        },
+        "click_prevalence": 0.3982102908277405,
+        "clicks": 1424,
+        "impressions": 3576,
+        "joint": {
+          "average_precision": 0.14349938942612703,
+          "log_loss": 0.09709261974959255,
+          "mean_predicted_probability": 0.03973290290399892
+        },
+        "joint_positives": 85,
+        "joint_prevalence": 0.02376957494407159,
+        "post_click_conversion": {
+          "average_precision": 0.2573862367212126,
+          "log_loss": 0.19905717695649372,
+          "mean_predicted_probability": 0.09943139256177816,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.059691011235955056
+      },
+      "other": {
+        "click": {
+          "average_precision": 0.5530536563592108,
+          "log_loss": 0.6054147447669461,
+          "mean_predicted_probability": 0.35485646234980356
+        },
+        "click_prevalence": 0.3649650198580853,
+        "clicks": 43925,
+        "impressions": 120354,
+        "joint": {
+          "average_precision": 0.26498100433164007,
+          "log_loss": 0.14151075664770701,
+          "mean_predicted_probability": 0.04559149084985379
+        },
+        "joint_positives": 5329,
+        "joint_prevalence": 0.04427771407680675,
+        "post_click_conversion": {
+          "average_precision": 0.5216704261423256,
+          "log_loss": 0.26649380963188685,
+          "mean_predicted_probability": 0.12886464184033486,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.12132043255549231
+      }
+    },
+    "click_weight_0p25_seed_44": {
+      "10341182": {
+        "click": {
+          "average_precision": 0.6729618967599477,
+          "log_loss": 0.6190005489067488,
+          "mean_predicted_probability": 0.4639153992826684
+        },
+        "click_prevalence": 0.4691903840840011,
+        "clicks": 1698,
+        "impressions": 3619,
+        "joint": {
+          "average_precision": 0.4454019789966886,
+          "log_loss": 0.2746894582694066,
+          "mean_predicted_probability": 0.12413223786527855
+        },
+        "joint_positives": 446,
+        "joint_prevalence": 0.12323846366399557,
+        "post_click_conversion": {
+          "average_precision": 0.7480199726602503,
+          "log_loss": 0.3400263716585298,
+          "mean_predicted_probability": 0.2598535994540124,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.2626619552414605
+      },
+      "15184511": {
+        "click": {
+          "average_precision": 0.5636159841634557,
+          "log_loss": 0.588316640262545,
+          "mean_predicted_probability": 0.3553851801014476
+        },
+        "click_prevalence": 0.3492741246797609,
+        "clicks": 818,
+        "impressions": 2342,
+        "joint": {
+          "average_precision": 0.35913848033044815,
+          "log_loss": 0.34494718629575655,
+          "mean_predicted_probability": 0.1271119683064432
+        },
+        "joint_positives": 326,
+        "joint_prevalence": 0.13919726729291204,
+        "post_click_conversion": {
+          "average_precision": 0.7332575191129674,
+          "log_loss": 0.5368236868755064,
+          "mean_predicted_probability": 0.3534862600769644,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.39853300733496333
+      },
+      "15398570": {
+        "click": {
+          "average_precision": 0.542044294223691,
+          "log_loss": 0.5834158968610941,
+          "mean_predicted_probability": 0.36838625008131565
+        },
+        "click_prevalence": 0.33468104222821204,
+        "clicks": 1490,
+        "impressions": 4452,
+        "joint": {
+          "average_precision": 0.2517734839644263,
+          "log_loss": 0.17708670063603724,
+          "mean_predicted_probability": 0.06306215359559299
+        },
+        "joint_positives": 249,
+        "joint_prevalence": 0.05592991913746631,
+        "post_click_conversion": {
+          "average_precision": 0.46505956345210153,
+          "log_loss": 0.3653242678671132,
+          "mean_predicted_probability": 0.18138055958564417,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.16711409395973154
+      },
+      "17686799": {
+        "click": {
+          "average_precision": 0.45779755603714545,
+          "log_loss": 0.5824693381173942,
+          "mean_predicted_probability": 0.28910454997935886
+        },
+        "click_prevalence": 0.30500136649357745,
+        "clicks": 1116,
+        "impressions": 3659,
+        "joint": {
+          "average_precision": 0.0667262492756986,
+          "log_loss": 0.07378988633799383,
+          "mean_predicted_probability": 0.013991471418158827
+        },
+        "joint_positives": 57,
+        "joint_prevalence": 0.01557802678327412,
+        "post_click_conversion": {
+          "average_precision": 0.1416785936268524,
+          "log_loss": 0.1868266791070616,
+          "mean_predicted_probability": 0.048835462080299895,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.051075268817204304
+      },
+      "18975823": {
+        "click": {
+          "average_precision": 0.6540703332502732,
+          "log_loss": 0.6459900204324014,
+          "mean_predicted_probability": 0.4752798805314978
+        },
+        "click_prevalence": 0.48501953973078593,
+        "clicks": 1117,
+        "impressions": 2303,
+        "joint": {
+          "average_precision": 0.1883329063160502,
+          "log_loss": 0.17600103953614177,
+          "mean_predicted_probability": 0.06147495917631156
+        },
+        "joint_positives": 119,
+        "joint_prevalence": 0.05167173252279635,
+        "post_click_conversion": {
+          "average_precision": 0.3351783008345422,
+          "log_loss": 0.28392890569389356,
+          "mean_predicted_probability": 0.12676597553292923,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.10653536257833482
+      },
+      "28351001": {
+        "click": {
+          "average_precision": 0.8157845084830933,
+          "log_loss": 0.5875506949035476,
+          "mean_predicted_probability": 0.6179680029281904
+        },
+        "click_prevalence": 0.6515524889107935,
+        "clicks": 1322,
+        "impressions": 2029,
+        "joint": {
+          "average_precision": 0.37616833535839544,
+          "log_loss": 0.2984500543497398,
+          "mean_predicted_probability": 0.11027317169258263
+        },
+        "joint_positives": 241,
+        "joint_prevalence": 0.11877772301626417,
+        "post_click_conversion": {
+          "average_precision": 0.4616534460966729,
+          "log_loss": 0.3852903728472823,
+          "mean_predicted_probability": 0.17810961333546077,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.18229954614220878
+      },
+      "29427842": {
+        "click": {
+          "average_precision": 0.48805053291919265,
+          "log_loss": 0.590214037134258,
+          "mean_predicted_probability": 0.35262233130584836
+        },
+        "click_prevalence": 0.32047347654537484,
+        "clicks": 731,
+        "impressions": 2281,
+        "joint": {
+          "average_precision": 0.15652201936848198,
+          "log_loss": 0.19297271168306082,
+          "mean_predicted_probability": 0.05621107243587774
+        },
+        "joint_positives": 126,
+        "joint_prevalence": 0.05523893029373082,
+        "post_click_conversion": {
+          "average_precision": 0.3862127239282836,
+          "log_loss": 0.4043341250760403,
+          "mean_predicted_probability": 0.15568299354857384,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.17236662106703146
+      },
+      "30801593": {
+        "click": {
+          "average_precision": 0.5133850242236003,
+          "log_loss": 0.6488770147378046,
+          "mean_predicted_probability": 0.3828367305616814
+        },
+        "click_prevalence": 0.3986090775988287,
+        "clicks": 1089,
+        "impressions": 2732,
+        "joint": {
+          "average_precision": 0.21339802579449768,
+          "log_loss": 0.1796395920328954,
+          "mean_predicted_probability": 0.05152242180842246
+        },
+        "joint_positives": 147,
+        "joint_prevalence": 0.05380673499267936,
+        "post_click_conversion": {
+          "average_precision": 0.4406170550775929,
+          "log_loss": 0.3159084272239971,
+          "mean_predicted_probability": 0.13309423299257803,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.1349862258953168
+      },
+      "5061834": {
+        "click": {
+          "average_precision": 0.41749424416514425,
+          "log_loss": 0.5826063911556538,
+          "mean_predicted_probability": 0.30292844260286905
+        },
+        "click_prevalence": 0.29540316503391106,
+        "clicks": 784,
+        "impressions": 2654,
+        "joint": {
+          "average_precision": 0.07679721946032113,
+          "log_loss": 0.14444349089030137,
+          "mean_predicted_probability": 0.03449865520532441
+        },
+        "joint_positives": 92,
+        "joint_prevalence": 0.0346646571213263,
+        "post_click_conversion": {
+          "average_precision": 0.23862949395117758,
+          "log_loss": 0.3418151998715136,
+          "mean_predicted_probability": 0.11437748265180081,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.11734693877551021
+      },
+      "6686701": {
+        "click": {
+          "average_precision": 0.5658781188530082,
+          "log_loss": 0.6265317061314938,
+          "mean_predicted_probability": 0.409968202231531
+        },
+        "click_prevalence": 0.3982102908277405,
+        "clicks": 1424,
+        "impressions": 3576,
+        "joint": {
+          "average_precision": 0.13992724461769995,
+          "log_loss": 0.097353521759978,
+          "mean_predicted_probability": 0.039692112315016154
+        },
+        "joint_positives": 85,
+        "joint_prevalence": 0.02376957494407159,
+        "post_click_conversion": {
+          "average_precision": 0.24169967658318367,
+          "log_loss": 0.1977210456857726,
+          "mean_predicted_probability": 0.09338057533530891,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.059691011235955056
+      },
+      "other": {
+        "click": {
+          "average_precision": 0.5517838395927184,
+          "log_loss": 0.605804247943853,
+          "mean_predicted_probability": 0.35539234619811944
+        },
+        "click_prevalence": 0.3649650198580853,
+        "clicks": 43925,
+        "impressions": 120354,
+        "joint": {
+          "average_precision": 0.26307963779048216,
+          "log_loss": 0.1417357180576047,
+          "mean_predicted_probability": 0.04398488890920434
+        },
+        "joint_positives": 5329,
+        "joint_prevalence": 0.04427771407680675,
+        "post_click_conversion": {
+          "average_precision": 0.5187041998668669,
+          "log_loss": 0.26682071536001967,
+          "mean_predicted_probability": 0.12321202775156719,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.12132043255549231
+      }
+    },
+    "click_weight_1_seed_42": {
+      "10341182": {
+        "click": {
+          "average_precision": 0.6767260016022597,
+          "log_loss": 0.6173516705596667,
+          "mean_predicted_probability": 0.45482762844403923
+        },
+        "click_prevalence": 0.4691903840840011,
+        "clicks": 1698,
+        "impressions": 3619,
+        "joint": {
+          "average_precision": 0.45432818650655454,
+          "log_loss": 0.27501546873739996,
+          "mean_predicted_probability": 0.11230450744492683
+        },
+        "joint_positives": 446,
+        "joint_prevalence": 0.12323846366399557,
+        "post_click_conversion": {
+          "average_precision": 0.7581578411697609,
+          "log_loss": 0.33879350104093087,
+          "mean_predicted_probability": 0.25220679603142,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.2626619552414605
+      },
+      "15184511": {
+        "click": {
+          "average_precision": 0.5497333940499001,
+          "log_loss": 0.591877909982494,
+          "mean_predicted_probability": 0.3561312687717677
+        },
+        "click_prevalence": 0.3492741246797609,
+        "clicks": 818,
+        "impressions": 2342,
+        "joint": {
+          "average_precision": 0.3496594620058846,
+          "log_loss": 0.3471677279722872,
+          "mean_predicted_probability": 0.12887289251886225
+        },
+        "joint_positives": 326,
+        "joint_prevalence": 0.13919726729291204,
+        "post_click_conversion": {
+          "average_precision": 0.7327313743856363,
+          "log_loss": 0.5365145376974717,
+          "mean_predicted_probability": 0.3639081039397356,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.39853300733496333
+      },
+      "15398570": {
+        "click": {
+          "average_precision": 0.5414388144645219,
+          "log_loss": 0.5822687082793158,
+          "mean_predicted_probability": 0.353590754169539
+        },
+        "click_prevalence": 0.33468104222821204,
+        "clicks": 1490,
+        "impressions": 4452,
+        "joint": {
+          "average_precision": 0.23700271851285556,
+          "log_loss": 0.17882323344515447,
+          "mean_predicted_probability": 0.059762085899869644
+        },
+        "joint_positives": 249,
+        "joint_prevalence": 0.05592991913746631,
+        "post_click_conversion": {
+          "average_precision": 0.4656132617226298,
+          "log_loss": 0.3655814014844934,
+          "mean_predicted_probability": 0.18212409086919465,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.16711409395973154
+      },
+      "17686799": {
+        "click": {
+          "average_precision": 0.45764931482734705,
+          "log_loss": 0.5818784331841172,
+          "mean_predicted_probability": 0.29682572991527406
+        },
+        "click_prevalence": 0.30500136649357745,
+        "clicks": 1116,
+        "impressions": 3659,
+        "joint": {
+          "average_precision": 0.06579756214314599,
+          "log_loss": 0.07478762421683381,
+          "mean_predicted_probability": 0.013195133767481186
+        },
+        "joint_positives": 57,
+        "joint_prevalence": 0.01557802678327412,
+        "post_click_conversion": {
+          "average_precision": 0.13785368689061012,
+          "log_loss": 0.18983585586674348,
+          "mean_predicted_probability": 0.045166397876603474,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.051075268817204304
+      },
+      "18975823": {
+        "click": {
+          "average_precision": 0.6601097597318756,
+          "log_loss": 0.644191196895878,
+          "mean_predicted_probability": 0.4500557184381119
+        },
+        "click_prevalence": 0.48501953973078593,
+        "clicks": 1117,
+        "impressions": 2303,
+        "joint": {
+          "average_precision": 0.20136671402223685,
+          "log_loss": 0.1746829743169737,
+          "mean_predicted_probability": 0.05405124422559888
+        },
+        "joint_positives": 119,
+        "joint_prevalence": 0.05167173252279635,
+        "post_click_conversion": {
+          "average_precision": 0.35034262109628067,
+          "log_loss": 0.2819362708496026,
+          "mean_predicted_probability": 0.12012127499182038,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.10653536257833482
+      },
+      "28351001": {
+        "click": {
+          "average_precision": 0.8159434137909932,
+          "log_loss": 0.5900162146522944,
+          "mean_predicted_probability": 0.6016979437484831
+        },
+        "click_prevalence": 0.6515524889107935,
+        "clicks": 1322,
+        "impressions": 2029,
+        "joint": {
+          "average_precision": 0.3898967612220204,
+          "log_loss": 0.29460414676772567,
+          "mean_predicted_probability": 0.11416639473051486
+        },
+        "joint_positives": 241,
+        "joint_prevalence": 0.11877772301626417,
+        "post_click_conversion": {
+          "average_precision": 0.4746699483212471,
+          "log_loss": 0.3788737124666354,
+          "mean_predicted_probability": 0.18994385557640936,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.18229954614220878
+      },
+      "29427842": {
+        "click": {
+          "average_precision": 0.4861869458207312,
+          "log_loss": 0.5891298458855408,
+          "mean_predicted_probability": 0.32711922762289164
+        },
+        "click_prevalence": 0.32047347654537484,
+        "clicks": 731,
+        "impressions": 2281,
+        "joint": {
+          "average_precision": 0.1716436767105265,
+          "log_loss": 0.19183383626410008,
+          "mean_predicted_probability": 0.05968887326082011
+        },
+        "joint_positives": 126,
+        "joint_prevalence": 0.05523893029373082,
+        "post_click_conversion": {
+          "average_precision": 0.3988191590709766,
+          "log_loss": 0.39938490641793406,
+          "mean_predicted_probability": 0.17756659101101202,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.17236662106703146
+      },
+      "30801593": {
+        "click": {
+          "average_precision": 0.5125112954320984,
+          "log_loss": 0.6471107295680621,
+          "mean_predicted_probability": 0.3956568451573742
+        },
+        "click_prevalence": 0.3986090775988287,
+        "clicks": 1089,
+        "impressions": 2732,
+        "joint": {
+          "average_precision": 0.20864500485032553,
+          "log_loss": 0.179899387063011,
+          "mean_predicted_probability": 0.04701277448510748
+        },
+        "joint_positives": 147,
+        "joint_prevalence": 0.05380673499267936,
+        "post_click_conversion": {
+          "average_precision": 0.44641484564591516,
+          "log_loss": 0.31593960756621536,
+          "mean_predicted_probability": 0.12284704055713344,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.1349862258953168
+      },
+      "5061834": {
+        "click": {
+          "average_precision": 0.41538731890332,
+          "log_loss": 0.5841157475341394,
+          "mean_predicted_probability": 0.29596814360348866
+        },
+        "click_prevalence": 0.29540316503391106,
+        "clicks": 784,
+        "impressions": 2654,
+        "joint": {
+          "average_precision": 0.08025520649177817,
+          "log_loss": 0.14465602292029636,
+          "mean_predicted_probability": 0.03542621211133358
+        },
+        "joint_positives": 92,
+        "joint_prevalence": 0.0346646571213263,
+        "post_click_conversion": {
+          "average_precision": 0.22938434224639087,
+          "log_loss": 0.34197309528737047,
+          "mean_predicted_probability": 0.1220801423159052,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.11734693877551021
+      },
+      "6686701": {
+        "click": {
+          "average_precision": 0.5670980448481437,
+          "log_loss": 0.6273552047357568,
+          "mean_predicted_probability": 0.4040992816522617
+        },
+        "click_prevalence": 0.3982102908277405,
+        "clicks": 1424,
+        "impressions": 3576,
+        "joint": {
+          "average_precision": 0.14296109034132348,
+          "log_loss": 0.0979812831162032,
+          "mean_predicted_probability": 0.04098167684508612
+        },
+        "joint_positives": 85,
+        "joint_prevalence": 0.02376957494407159,
+        "post_click_conversion": {
+          "average_precision": 0.2562082083514611,
+          "log_loss": 0.20075822340784297,
+          "mean_predicted_probability": 0.09898660506284256,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.059691011235955056
+      },
+      "other": {
+        "click": {
+          "average_precision": 0.5538683529186883,
+          "log_loss": 0.6048058201199301,
+          "mean_predicted_probability": 0.3525127872972252
+        },
+        "click_prevalence": 0.3649650198580853,
+        "clicks": 43925,
+        "impressions": 120354,
+        "joint": {
+          "average_precision": 0.2630401993051681,
+          "log_loss": 0.14175338349671157,
+          "mean_predicted_probability": 0.04487323262275167
+        },
+        "joint_positives": 5329,
+        "joint_prevalence": 0.04427771407680675,
+        "post_click_conversion": {
+          "average_precision": 0.5207210707147855,
+          "log_loss": 0.2668802376072004,
+          "mean_predicted_probability": 0.1290551560714684,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.12132043255549231
+      }
+    },
+    "click_weight_1_seed_43": {
+      "10341182": {
+        "click": {
+          "average_precision": 0.6748584785606517,
+          "log_loss": 0.618552560452044,
+          "mean_predicted_probability": 0.4440481351427559
+        },
+        "click_prevalence": 0.4691903840840011,
+        "clicks": 1698,
+        "impressions": 3619,
+        "joint": {
+          "average_precision": 0.4431257504289903,
+          "log_loss": 0.27515855269599837,
+          "mean_predicted_probability": 0.11612679867645709
+        },
+        "joint_positives": 446,
+        "joint_prevalence": 0.12323846366399557,
+        "post_click_conversion": {
+          "average_precision": 0.7572661160743301,
+          "log_loss": 0.33846854286965905,
+          "mean_predicted_probability": 0.2529285143580041,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.2626619552414605
+      },
+      "15184511": {
+        "click": {
+          "average_precision": 0.5578628430624595,
+          "log_loss": 0.589931239443556,
+          "mean_predicted_probability": 0.36871774945754865
+        },
+        "click_prevalence": 0.3492741246797609,
+        "clicks": 818,
+        "impressions": 2342,
+        "joint": {
+          "average_precision": 0.3652849654401025,
+          "log_loss": 0.3441044042869072,
+          "mean_predicted_probability": 0.1378901232746577
+        },
+        "joint_positives": 326,
+        "joint_prevalence": 0.13919726729291204,
+        "post_click_conversion": {
+          "average_precision": 0.7358955938079715,
+          "log_loss": 0.535813578975715,
+          "mean_predicted_probability": 0.367083915728911,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.39853300733496333
+      },
+      "15398570": {
+        "click": {
+          "average_precision": 0.5435717858917862,
+          "log_loss": 0.5839405673891711,
+          "mean_predicted_probability": 0.36923488079564376
+        },
+        "click_prevalence": 0.33468104222821204,
+        "clicks": 1490,
+        "impressions": 4452,
+        "joint": {
+          "average_precision": 0.24405060439408646,
+          "log_loss": 0.17797887421342531,
+          "mean_predicted_probability": 0.06632165983937706
+        },
+        "joint_positives": 249,
+        "joint_prevalence": 0.05592991913746631,
+        "post_click_conversion": {
+          "average_precision": 0.471276250590952,
+          "log_loss": 0.3635642974835709,
+          "mean_predicted_probability": 0.18878145708268418,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.16711409395973154
+      },
+      "17686799": {
+        "click": {
+          "average_precision": 0.4564064454911101,
+          "log_loss": 0.5819210567349664,
+          "mean_predicted_probability": 0.30055736111394044
+        },
+        "click_prevalence": 0.30500136649357745,
+        "clicks": 1116,
+        "impressions": 3659,
+        "joint": {
+          "average_precision": 0.06831092868256962,
+          "log_loss": 0.07422268251116707,
+          "mean_predicted_probability": 0.014652844673463217
+        },
+        "joint_positives": 57,
+        "joint_prevalence": 0.01557802678327412,
+        "post_click_conversion": {
+          "average_precision": 0.14469408301568124,
+          "log_loss": 0.1888440408837642,
+          "mean_predicted_probability": 0.04958716767091596,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.051075268817204304
+      },
+      "18975823": {
+        "click": {
+          "average_precision": 0.6659565178367072,
+          "log_loss": 0.6404830324935672,
+          "mean_predicted_probability": 0.48622335604207184
+        },
+        "click_prevalence": 0.48501953973078593,
+        "clicks": 1117,
+        "impressions": 2303,
+        "joint": {
+          "average_precision": 0.1844976036176837,
+          "log_loss": 0.17611188726097027,
+          "mean_predicted_probability": 0.056158172101335606
+        },
+        "joint_positives": 119,
+        "joint_prevalence": 0.05167173252279635,
+        "post_click_conversion": {
+          "average_precision": 0.3424423313830715,
+          "log_loss": 0.2816074772951369,
+          "mean_predicted_probability": 0.11428958022862779,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.10653536257833482
+      },
+      "28351001": {
+        "click": {
+          "average_precision": 0.8155225341921588,
+          "log_loss": 0.5845925098106187,
+          "mean_predicted_probability": 0.6239589238589829
+        },
+        "click_prevalence": 0.6515524889107935,
+        "clicks": 1322,
+        "impressions": 2029,
+        "joint": {
+          "average_precision": 0.38908109154136117,
+          "log_loss": 0.29136335785604045,
+          "mean_predicted_probability": 0.10884703940630672
+        },
+        "joint_positives": 241,
+        "joint_prevalence": 0.11877772301626417,
+        "post_click_conversion": {
+          "average_precision": 0.4869359687926885,
+          "log_loss": 0.37449433587122544,
+          "mean_predicted_probability": 0.17092390166942253,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.18229954614220878
+      },
+      "29427842": {
+        "click": {
+          "average_precision": 0.4868223207225856,
+          "log_loss": 0.5871435533066109,
+          "mean_predicted_probability": 0.3408409488640141
+        },
+        "click_prevalence": 0.32047347654537484,
+        "clicks": 731,
+        "impressions": 2281,
+        "joint": {
+          "average_precision": 0.16380796546160556,
+          "log_loss": 0.1938262826675272,
+          "mean_predicted_probability": 0.062099595448220246
+        },
+        "joint_positives": 126,
+        "joint_prevalence": 0.05523893029373082,
+        "post_click_conversion": {
+          "average_precision": 0.37549785129421315,
+          "log_loss": 0.40483395046952364,
+          "mean_predicted_probability": 0.1767825835719581,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.17236662106703146
+      },
+      "30801593": {
+        "click": {
+          "average_precision": 0.5107735543652978,
+          "log_loss": 0.648450021461715,
+          "mean_predicted_probability": 0.3968467710247893
+        },
+        "click_prevalence": 0.3986090775988287,
+        "clicks": 1089,
+        "impressions": 2732,
+        "joint": {
+          "average_precision": 0.20433039602103745,
+          "log_loss": 0.18009399065250067,
+          "mean_predicted_probability": 0.05422193527349174
+        },
+        "joint_positives": 147,
+        "joint_prevalence": 0.05380673499267936,
+        "post_click_conversion": {
+          "average_precision": 0.435224470279408,
+          "log_loss": 0.3149199842973375,
+          "mean_predicted_probability": 0.13702368522286096,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.1349862258953168
+      },
+      "5061834": {
+        "click": {
+          "average_precision": 0.4202178908585595,
+          "log_loss": 0.5812390143891641,
+          "mean_predicted_probability": 0.29690194465416486
+        },
+        "click_prevalence": 0.29540316503391106,
+        "clicks": 784,
+        "impressions": 2654,
+        "joint": {
+          "average_precision": 0.07927167288902372,
+          "log_loss": 0.14383460845980492,
+          "mean_predicted_probability": 0.03523008179959308
+        },
+        "joint_positives": 92,
+        "joint_prevalence": 0.0346646571213263,
+        "post_click_conversion": {
+          "average_precision": 0.24181356917917074,
+          "log_loss": 0.3385220055443221,
+          "mean_predicted_probability": 0.1206194394854759,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.11734693877551021
+      },
+      "6686701": {
+        "click": {
+          "average_precision": 0.574115347071044,
+          "log_loss": 0.6240300853937202,
+          "mean_predicted_probability": 0.40915451132561137
+        },
+        "click_prevalence": 0.3982102908277405,
+        "clicks": 1424,
+        "impressions": 3576,
+        "joint": {
+          "average_precision": 0.1389142664539811,
+          "log_loss": 0.09723931833675778,
+          "mean_predicted_probability": 0.04046482020605306
+        },
+        "joint_positives": 85,
+        "joint_prevalence": 0.02376957494407159,
+        "post_click_conversion": {
+          "average_precision": 0.24015902503216865,
+          "log_loss": 0.19953119283438936,
+          "mean_predicted_probability": 0.09947776368377931,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.059691011235955056
+      },
+      "other": {
+        "click": {
+          "average_precision": 0.5566522485346863,
+          "log_loss": 0.6035944508430123,
+          "mean_predicted_probability": 0.3611156939804625
+        },
+        "click_prevalence": 0.3649650198580853,
+        "clicks": 43925,
+        "impressions": 120354,
+        "joint": {
+          "average_precision": 0.2637911606415273,
+          "log_loss": 0.14173134164771486,
+          "mean_predicted_probability": 0.04648645448162964
+        },
+        "joint_positives": 5329,
+        "joint_prevalence": 0.04427771407680675,
+        "post_click_conversion": {
+          "average_precision": 0.5209553057710816,
+          "log_loss": 0.2668277128185944,
+          "mean_predicted_probability": 0.1288674169263357,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.12132043255549231
+      }
+    },
+    "click_weight_1_seed_44": {
+      "10341182": {
+        "click": {
+          "average_precision": 0.6758527927017949,
+          "log_loss": 0.616936499576821,
+          "mean_predicted_probability": 0.46684981292846056
+        },
+        "click_prevalence": 0.4691903840840011,
+        "clicks": 1698,
+        "impressions": 3619,
+        "joint": {
+          "average_precision": 0.44129591666543905,
+          "log_loss": 0.27601430039436564,
+          "mean_predicted_probability": 0.12570738198260392
+        },
+        "joint_positives": 446,
+        "joint_prevalence": 0.12323846366399557,
+        "post_click_conversion": {
+          "average_precision": 0.747413984234509,
+          "log_loss": 0.34071598967974226,
+          "mean_predicted_probability": 0.2633070375030626,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.2626619552414605
+      },
+      "15184511": {
+        "click": {
+          "average_precision": 0.5583602071839626,
+          "log_loss": 0.5892473038868359,
+          "mean_predicted_probability": 0.3563317397241914
+        },
+        "click_prevalence": 0.3492741246797609,
+        "clicks": 818,
+        "impressions": 2342,
+        "joint": {
+          "average_precision": 0.3551277284007784,
+          "log_loss": 0.3449673941335125,
+          "mean_predicted_probability": 0.13098876266510615
+        },
+        "joint_positives": 326,
+        "joint_prevalence": 0.13919726729291204,
+        "post_click_conversion": {
+          "average_precision": 0.7326647277402175,
+          "log_loss": 0.5317884729646288,
+          "mean_predicted_probability": 0.36576308977321964,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.39853300733496333
+      },
+      "15398570": {
+        "click": {
+          "average_precision": 0.5444908143208297,
+          "log_loss": 0.5824467064870354,
+          "mean_predicted_probability": 0.3663805870294089
+        },
+        "click_prevalence": 0.33468104222821204,
+        "clicks": 1490,
+        "impressions": 4452,
+        "joint": {
+          "average_precision": 0.2406840063592354,
+          "log_loss": 0.1786591524744852,
+          "mean_predicted_probability": 0.06267372885502127
+        },
+        "joint_positives": 249,
+        "joint_prevalence": 0.05592991913746631,
+        "post_click_conversion": {
+          "average_precision": 0.4610050526329921,
+          "log_loss": 0.3679032218211116,
+          "mean_predicted_probability": 0.1785972066679071,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.16711409395973154
+      },
+      "17686799": {
+        "click": {
+          "average_precision": 0.4580331307497721,
+          "log_loss": 0.583684870210239,
+          "mean_predicted_probability": 0.2784814411220931
+        },
+        "click_prevalence": 0.30500136649357745,
+        "clicks": 1116,
+        "impressions": 3659,
+        "joint": {
+          "average_precision": 0.0707044498290569,
+          "log_loss": 0.07382598918162736,
+          "mean_predicted_probability": 0.013030436816079969
+        },
+        "joint_positives": 57,
+        "joint_prevalence": 0.01557802678327412,
+        "post_click_conversion": {
+          "average_precision": 0.14795026436250128,
+          "log_loss": 0.18694876597072896,
+          "mean_predicted_probability": 0.046871761018311794,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.051075268817204304
+      },
+      "18975823": {
+        "click": {
+          "average_precision": 0.6655208136094861,
+          "log_loss": 0.6408597498859526,
+          "mean_predicted_probability": 0.46330907661993503
+        },
+        "click_prevalence": 0.48501953973078593,
+        "clicks": 1117,
+        "impressions": 2303,
+        "joint": {
+          "average_precision": 0.17484618305705613,
+          "log_loss": 0.1765750261562264,
+          "mean_predicted_probability": 0.06088416320975438
+        },
+        "joint_positives": 119,
+        "joint_prevalence": 0.05167173252279635,
+        "post_click_conversion": {
+          "average_precision": 0.3235868605497474,
+          "log_loss": 0.28429157292725754,
+          "mean_predicted_probability": 0.12983149330977245,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.10653536257833482
+      },
+      "28351001": {
+        "click": {
+          "average_precision": 0.8165940076539705,
+          "log_loss": 0.5859211374364687,
+          "mean_predicted_probability": 0.6212180709606794
+        },
+        "click_prevalence": 0.6515524889107935,
+        "clicks": 1322,
+        "impressions": 2029,
+        "joint": {
+          "average_precision": 0.382841753116308,
+          "log_loss": 0.29775177464208696,
+          "mean_predicted_probability": 0.10902248774246648
+        },
+        "joint_positives": 241,
+        "joint_prevalence": 0.11877772301626417,
+        "post_click_conversion": {
+          "average_precision": 0.47085617441297445,
+          "log_loss": 0.3832434991159865,
+          "mean_predicted_probability": 0.17529613544691286,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.18229954614220878
+      },
+      "29427842": {
+        "click": {
+          "average_precision": 0.4866378338408604,
+          "log_loss": 0.5885707919430224,
+          "mean_predicted_probability": 0.3458895728184773
+        },
+        "click_prevalence": 0.32047347654537484,
+        "clicks": 731,
+        "impressions": 2281,
+        "joint": {
+          "average_precision": 0.16274506933760713,
+          "log_loss": 0.19329156653571025,
+          "mean_predicted_probability": 0.05404556294855593
+        },
+        "joint_positives": 126,
+        "joint_prevalence": 0.05523893029373082,
+        "post_click_conversion": {
+          "average_precision": 0.38384810681789827,
+          "log_loss": 0.40699367448475543,
+          "mean_predicted_probability": 0.1538402254866393,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.17236662106703146
+      },
+      "30801593": {
+        "click": {
+          "average_precision": 0.511888227988022,
+          "log_loss": 0.6490222507792802,
+          "mean_predicted_probability": 0.3816038209203178
+        },
+        "click_prevalence": 0.3986090775988287,
+        "clicks": 1089,
+        "impressions": 2732,
+        "joint": {
+          "average_precision": 0.21103926326552422,
+          "log_loss": 0.17986847768236425,
+          "mean_predicted_probability": 0.05263841439019425
+        },
+        "joint_positives": 147,
+        "joint_prevalence": 0.05380673499267936,
+        "post_click_conversion": {
+          "average_precision": 0.44226522676027363,
+          "log_loss": 0.314996398678233,
+          "mean_predicted_probability": 0.13782003065403692,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.1349862258953168
+      },
+      "5061834": {
+        "click": {
+          "average_precision": 0.42365001405785757,
+          "log_loss": 0.5810340309621052,
+          "mean_predicted_probability": 0.29791356184672124
+        },
+        "click_prevalence": 0.29540316503391106,
+        "clicks": 784,
+        "impressions": 2654,
+        "joint": {
+          "average_precision": 0.07126676970446795,
+          "log_loss": 0.14589223113756017,
+          "mean_predicted_probability": 0.034113336051612486
+        },
+        "joint_positives": 92,
+        "joint_prevalence": 0.0346646571213263,
+        "post_click_conversion": {
+          "average_precision": 0.2210792250692512,
+          "log_loss": 0.34727162264228467,
+          "mean_predicted_probability": 0.11595022624064452,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.11734693877551021
+      },
+      "6686701": {
+        "click": {
+          "average_precision": 0.5660591019304735,
+          "log_loss": 0.6270101938937113,
+          "mean_predicted_probability": 0.40113318133349185
+        },
+        "click_prevalence": 0.3982102908277405,
+        "clicks": 1424,
+        "impressions": 3576,
+        "joint": {
+          "average_precision": 0.1451246955323959,
+          "log_loss": 0.09736933540735729,
+          "mean_predicted_probability": 0.040310680689844246
+        },
+        "joint_positives": 85,
+        "joint_prevalence": 0.02376957494407159,
+        "post_click_conversion": {
+          "average_precision": 0.2407087694503155,
+          "log_loss": 0.20045189367658484,
+          "mean_predicted_probability": 0.09856097915678193,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.059691011235955056
+      },
+      "other": {
+        "click": {
+          "average_precision": 0.5547623207507385,
+          "log_loss": 0.6048103875984051,
+          "mean_predicted_probability": 0.3490394711396202
+        },
+        "click_prevalence": 0.3649650198580853,
+        "clicks": 43925,
+        "impressions": 120354,
+        "joint": {
+          "average_precision": 0.2617395948775229,
+          "log_loss": 0.14177897484632426,
+          "mean_predicted_probability": 0.043318369944420676
+        },
+        "joint_positives": 5329,
+        "joint_prevalence": 0.04427771407680675,
+        "post_click_conversion": {
+          "average_precision": 0.5212522658383659,
+          "log_loss": 0.26648345772895154,
+          "mean_predicted_probability": 0.12296176431616589,
+          "status": "computed"
+        },
+        "post_click_conversion_prevalence": 0.12132043255549231
+      }
+    }
+  },
+  "scope": "descriptive reused validation; no holdout or online-lift claim",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "selection": "top 10 campaigns by validation impression count before model outcomes; other = remainder",
+  "support_gate": {
+    "minimum_clicks": 100,
+    "minimum_post_click_conversions": 50
+  }
+}
