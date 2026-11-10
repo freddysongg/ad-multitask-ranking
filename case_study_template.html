@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Ranking after the impression · offline MTL case study</title>
+  <style>
+    :root { --paper:#f4f0e8; --white:#fffdf8; --ink:#1d2b27; --muted:#5e6b64; --green:#2e6b51; --pale:#dde9df; --rule:#c8d1c6; --gold:#b98c4b; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,"Times New Roman",serif; line-height:1.55; }
+    a { color:var(--green); text-underline-offset:3px; }
+    a:focus-visible, select:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+    .shell { width:min(1200px,calc(100% - 48px)); margin:auto; }
+    .eyebrow,.meta,.nav,.label,.metric-label,th,.control label,.caption,.hashes,.note,.tag,.row-label { font-family:Arial,Helvetica,sans-serif; }
+    .eyebrow { font-size:.72rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--green); }
+    .nav { display:flex; justify-content:space-between; align-items:center; gap:20px; border-bottom:1px solid var(--rule); padding:21px 0; font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.09em; }
+    .nav a { text-decoration:none; color:var(--ink); }
+    .nav-links { display:flex; flex-wrap:wrap; gap:22px; }
+    .hero { display:grid; grid-template-columns:1.18fr .82fr; gap:60px; padding:86px 0 76px; border-bottom:1px solid var(--rule); }
+    h1 { font-size:clamp(3.5rem,7.2vw,7.5rem); line-height:.96; letter-spacing:-.075em; margin:18px 0 30px; font-weight:500; max-width:760px; }
+    h1 em { color:var(--green); font-weight:400; }
+    .lead { font-size:clamp(1.15rem,1.8vw,1.45rem); max-width:680px; line-height:1.5; margin:0; }
+    .hero-aside { align-self:end; border-left:2px solid var(--green); padding-left:25px; }
+    .hero-aside .big { font-size:clamp(3.1rem,5vw,5.5rem); line-height:1; letter-spacing:-.06em; margin:10px 0; }
+    .meta { font-size:.82rem; line-height:1.55; color:var(--muted); }
+    .hero-aside .meta { margin-top:20px; }
+    .index { display:grid; grid-template-columns:repeat(4,1fr); gap:0; border-bottom:1px solid var(--rule); }
+    .index div { padding:24px 22px 27px 0; border-right:1px solid var(--rule); margin-right:22px; }
+    .index div:last-child { border:0; margin:0; }
+    .metric-label { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.13em; color:var(--muted); }
+    .index strong { display:block; font-size:2.05rem; line-height:1.1; margin-top:8px; font-weight:500; letter-spacing:-.04em; }
+    section { padding:82px 0; border-bottom:1px solid var(--rule); }
+    .section-head { display:grid; grid-template-columns:210px 1fr; gap:35px; margin-bottom:37px; }
+    .section-head h2 { font-size:clamp(2.3rem,4.6vw,4.25rem); line-height:1.05; letter-spacing:-.055em; font-weight:500; margin:0; max-width:800px; }
+    .section-head p { max-width:690px; margin:17px 0 0; color:var(--muted); font-size:1.07rem; }
+    .columns { display:grid; grid-template-columns:1fr 1fr; gap:50px; }
+    h3 { font-size:1.4rem; font-weight:500; letter-spacing:-.025em; margin:0 0 12px; }
+    p { margin:0 0 18px; }
+    .callout { background:var(--ink); color:var(--white); padding:32px 35px; }
+    .callout .eyebrow { color:#a9d0b4; }
+    .callout p { font-size:1.12rem; margin-top:12px; }
+    .callout strong { color:#b9ddc3; }
+    .tag { display:inline-block; padding:5px 9px; border:1px solid var(--rule); border-radius:99px; margin:3px 4px 3px 0; font-size:.75rem; color:var(--ink); }
+    .method-grid { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--rule); }
+    .method-grid > div { padding:25px 28px 12px 0; border-right:1px solid var(--rule); margin-right:28px; }
+    .method-grid > div:last-child { border:0; margin:0; }
+    .method-grid strong { display:block; font-size:1.35rem; font-weight:500; margin:8px 0; }
+    .method-grid p { color:var(--muted); font-size:.94rem; }
+    .figure { margin:38px 0 0; background:var(--white); border:1px solid var(--rule); padding:18px; }
+    .figure img { display:block; width:100%; height:auto; }
+    .caption { color:var(--muted); font-size:.78rem; line-height:1.5; margin-top:12px; }
+    .controls { display:flex; flex-wrap:wrap; gap:15px; padding:25px; background:var(--pale); margin:27px 0 22px; }
+    .control { flex:1 1 180px; }
+    .control label { display:block; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em; margin-bottom:8px; }
+    .control select { width:100%; background:var(--white); color:var(--ink); border:1px solid #8a9f8e; border-radius:0; padding:11px 32px 11px 12px; font:inherit; font-size:1rem; min-height:45px; }
+    .explainer { padding:19px 23px; border-left:3px solid var(--green); background:var(--white); margin-bottom:26px; }
+    .explainer strong { display:block; font-size:1.1rem; }
+    .explainer p { margin:5px 0 0; color:var(--muted); font-size:.92rem; }
+    .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.95fr); gap:40px; align-items:start; }
+    .split > * { min-width:0; }
+    .chart { background:var(--white); border:1px solid var(--rule); padding:25px; }
+    .bar-row { display:grid; grid-template-columns:150px 1fr 65px; gap:13px; align-items:center; margin:15px 0; font-family:Arial,Helvetica,sans-serif; font-size:.8rem; }
+    .bar-track { height:13px; background:#e5ebe4; }
+    .bar-fill { display:block; height:100%; background:#9ab29e; }
+    .bar-row.selected .bar-fill { background:var(--green); }
+    .bar-row.selected .row-label { font-weight:700; }
+    .bar-value { text-align:right; font-variant-numeric:tabular-nums; }
+    .chart-axis { display:flex; justify-content:space-between; color:var(--muted); font: .7rem Arial,Helvetica,sans-serif; padding-left:163px; }
+    .table-wrap { min-width:0; max-width:100%; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-family:Arial,Helvetica,sans-serif; font-size:.84rem; font-variant-numeric:tabular-nums; }
+    th { text-align:right; font-size:.67rem; color:var(--muted); text-transform:uppercase; letter-spacing:.09em; line-height:1.3; padding:12px 9px; border-bottom:1px solid var(--ink); white-space:nowrap; }
+    td { text-align:right; padding:12px 9px; border-bottom:1px solid var(--rule); white-space:nowrap; }
+    th:first-child,td:first-child { text-align:left; padding-left:0; }
+    tbody tr.selected { background:var(--pale); font-weight:700; }
+    .table-note { font: .75rem/1.5 Arial,Helvetica,sans-serif; color:var(--muted); margin:12px 0 0; }
+    .seed-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--rule); margin-top:24px; border:1px solid var(--rule); }
+    .seed-strip div { background:var(--white); padding:19px 22px; }
+    .seed-strip strong { font-size:1.6rem; font-weight:500; display:block; }
+    .seed-strip span { font: .75rem Arial,Helvetica,sans-serif; color:var(--muted); }
+    .small-title { font-size:1.7rem; letter-spacing:-.035em; margin:35px 0 12px; }
+    .recipe { columns:2; column-gap:45px; }
+    .recipe p { break-inside:avoid; border-top:1px solid var(--rule); padding-top:11px; font-size:.94rem; }
+    .recipe strong { display:block; font:700 .73rem Arial,Helvetica,sans-serif; letter-spacing:.07em; text-transform:uppercase; }
+    .hashes { background:var(--white); border:1px solid var(--rule); padding:24px; font-size:.76rem; line-height:1.7; overflow-wrap:anywhere; }
+    .hashes dt { font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-top:10px; }
+    .hashes dd { margin:0; }
+    .note { color:var(--muted); font-size:.84rem; overflow-wrap:anywhere; }
+    .note code { overflow-wrap:anywhere; }
+    footer { padding:40px 0 60px; display:flex; justify-content:space-between; gap:25px; font: .8rem Arial,Helvetica,sans-serif; color:var(--muted); }
+    @media(max-width:850px) { .hero,.section-head,.split { grid-template-columns:minmax(0,1fr); gap:24px; } .hero { padding:60px 0; } .hero-aside { align-self:start; } .section-head { margin-bottom:26px; } .section-head p { margin-top:0; } .index { grid-template-columns:repeat(2,1fr); } .index div:nth-child(2) { border:0; } .method-grid { grid-template-columns:1fr; } .method-grid > div { border-right:0; border-bottom:1px solid var(--rule); margin-right:0; } }
+    @media(max-width:600px) { .shell { width:min(100% - 30px,1200px); } .nav-links { gap:10px; } .nav-links a:nth-child(2) { display:none; } section { padding:58px 0; } .columns,.recipe { display:block; columns:1; } .columns > * { margin-bottom:25px; } .index strong { font-size:1.7rem; } .bar-row { grid-template-columns:100px 1fr 55px; gap:7px; font-size:.68rem; } .chart-axis { padding-left:107px; } .seed-strip { grid-template-columns:1fr; } footer { display:block; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+  <script id="case-data" type="application/json">__CASE_DATA__</script>
+  <div class="shell">
+    <nav class="nav" aria-label="Page sections"><span>Field notes / 01</span><div class="nav-links"><a href="#question">Question</a><a href="#evidence">Evidence</a><a href="#limits">Limits</a></div></nav>
+    <header class="hero">
+      <div><span class="eyebrow">Offline ad-ranking case study · Criteo attribution data</span><h1>Ranking after<br>the <em>impression.</em></h1><p class="lead">Can shared learning between clicks and later conversions improve the ordering of already logged ad impressions? Five models, one fixed validation slice, and an honest view of a small advantage.</p></div>
+      <aside class="hero-aside"><span class="eyebrow">The observed result</span><div class="big" id="hero-ap">—</div><div>MMoE validation joint average precision at 3M training rows, averaged across three seeds.</div><p class="meta">The lead over a direct joint model is small. At the top of the list, the winner depends on the inspection budget and seed.</p></aside>
+    </header>
+    <div class="index" aria-label="Study scope"><div><span class="metric-label">Source impressions</span><strong id="source-count">—</strong></div><div><span class="metric-label">Training impressions</span><strong id="train-count">—</strong></div><div><span class="metric-label">Validation positives</span><strong id="positive-count">—</strong></div><div><span class="metric-label">Training seeds</span><strong id="seed-count">—</strong></div></div>
+
+    <main>
+      <section id="question"><div class="section-head"><span class="eyebrow">01 / The question</span><div><h2>Predict with what is known when the ad appears.</h2><p>The score is for an impression at display time. A positive joint label means that impression was clicked and associated with a conversion within the following 30 days; the outcome arrives later for training and retrospective evaluation.</p></div></div>
+        <div class="columns"><div><h3>Inputs at display time</h3><p>One campaign identifier and nine anonymized categorical context fields: <span id="feature-list"></span>. Categories are encoded from training data; unseen values use a shared unknown index.</p><h3>Held out of features</h3><p id="excluded-list"></p><p class="note">The timestamp defines the split but is not a model input. The anonymized context fields are described as display context, though their construction time cannot be independently proven.</p></div><div class="callout"><span class="eyebrow">Scope of the answer</span><p>These are <strong>offline rankings of logged impressions</strong>. The data do not contain the full eligible ad set or randomized exposure. A higher retrospective score does not establish live lift or a causal effect.</p><p>Click supervision is available to three multi-task recipes; the direct joint and joint-only controls train on the joint label alone.</p></div></div>
+        <div class="method-grid"><div><span class="eyebrow">Source</span><strong id="source-scope">—</strong><p>One subsampled month in the archived Criteo attribution dataset.</p></div><div><span class="eyebrow">Training</span><strong id="train-scope">—</strong><p>The original 699,999 training rows plus a source-consistent expansion.</p></div><div><span class="eyebrow">Fixed evaluation</span><strong id="eval-scope">—</strong><p>Validation is the primary comparison. The test slice was previously viewed and is exploratory.</p></div></div>
+      </section>
+
+      <section id="evidence"><div class="section-head"><span class="eyebrow">02 / Evidence</span><div><h2>More rows helped every model. Separation stayed narrow.</h2><p>Joint average precision (AP) rewards ordering rare positives near the top; joint LogLoss checks probability quality. Both below are means over the same three training seeds on fixed validation rows.</p></div></div>
+        <div class="table-wrap"><table aria-label="Validation model metrics at 700 thousand and 3 million training rows"><thead><tr><th>Model</th><th>700k AP ↑</th><th>3M AP ↑</th><th>Δ AP</th><th>700k LogLoss ↓</th><th>3M LogLoss ↓</th></tr></thead><tbody id="scale-table"></tbody></table></div>
+        <figure class="figure"><img src="data:image/png;base64,__FIGURE_SCALE__" alt="Archived chart comparing validation average precision and LogLoss as training expands from 700 thousand to 3 million rows."><figcaption class="caption">Archived scale spike figure. Values in the table are read directly from the saved pilot and 3M summaries.</figcaption></figure>
+        <div class="callout" style="margin-top:34px"><span class="eyebrow">What is configured / tuned here?</span><p><strong>The controls below only change the view of archived results.</strong> Model chooses one of five already trained recipes; budget chooses the top 1% or 5% of validation impressions; seed chooses the three-seed mean or an individual run. They do not retrain, change weights, choose features, change labels, or tune hyperparameters.</p><p class="meta" style="color:#d4e1d6;margin-bottom:0">The frozen training recipe and checkpoint rule are recorded later in this report.</p></div>
+        <div class="controls" aria-label="Archived results explorer controls"><div class="control"><label for="model-select">Archived model</label><select id="model-select"></select></div><div class="control"><label for="budget-select">Review budget</label><select id="budget-select"><option value="1_percent">Top 1%</option><option value="5_percent" selected>Top 5%</option></select></div><div class="control"><label for="seed-select">Training seed</label><select id="seed-select"><option value="mean">Three-seed mean</option><option value="42">42</option><option value="43">43</option><option value="44">44</option></select></div></div>
+        <div class="explainer" aria-live="polite"><strong id="selection-title">—</strong><p id="selection-explainer">—</p></div>
+        <div class="split"><div class="chart" role="img" aria-label="Capture of validation joint positives by model" id="topk-chart"><span class="eyebrow">Joint positives captured</span><div id="bars"></div><div class="chart-axis"><span>0%</span><span>20%</span><span>40%</span></div></div><div><div class="table-wrap"><table aria-label="Top budget capture by model"><thead><tr><th>Model</th><th>Captured</th><th>Recall ↑</th><th>Precision ↑</th><th>Lift ↑</th></tr></thead><tbody id="topk-table"></tbody></table></div><p class="table-note" id="topk-note"></p></div></div>
+        <h3 class="small-title">A paired seed check</h3><p id="paired-explanation"></p><div class="seed-strip" id="paired-seeds"></div>
+        <figure class="figure"><img src="data:image/png;base64,__FIGURE_TOPK__" alt="Archived top 1 and top 5 percent positive capture comparison across the five models."><figcaption class="caption">Archived top-budget figure. The live table and bars above use the selected budget and seed; this figure is fixed evidence.</figcaption></figure>
+      </section>
+
+      <section id="cohorts"><div class="section-head"><span class="eyebrow">03 / Slices</span><div><h2>Check support before reading a slice as a win.</h2><p>Seen and unseen user cohorts are a separate <strong>within-cohort top 5%</strong> lens. Each cohort has its own denominator and ceiling, so the numbers below are not the global top 1% comparison.</p></div></div>
+        <div class="table-wrap"><table aria-label="Seen and unseen user top 5 percent capture"><thead><tr><th>Cohort</th><th>Rows</th><th>Joint positives</th><th>Base rate</th><th>MMoE recall</th><th>Direct recall</th><th>Δ pp</th></tr></thead><tbody id="cohort-table"></tbody></table></div><p class="table-note">Mean of three individual seed recalls. Cohort membership is an evaluation slice, not a model input. Campaign slices were restricted to <span id="campaign-support"></span> with enough support; this does not establish campaign-level gain.</p>
+        <h3 class="small-title">Probability quality is a second axis.</h3><p id="calibration-copy"></p><figure class="figure"><img src="data:image/png;base64,__FIGURE_CALIBRATION__" alt="Archived precision–recall and equal-count calibration plots for MMoE and direct joint MLP across three seeds."><figcaption class="caption">Precision–recall display points are downsampled for plotting; AP uses all distinct thresholds. Calibration points are equal-count score deciles, distinct from equal-width 10-bin ECE.</figcaption></figure>
+      </section>
+
+      <section id="recipe"><div class="section-head"><span class="eyebrow">04 / Frozen recipe</span><div><h2>The model choices were made before this page.</h2><p>These values describe the archived 3M training run. Selecting a different view above leaves them fixed.</p></div></div>
+        <div class="columns"><div><h3>Five comparisons</h3><div class="recipe" id="recipes"></div></div><div><h3>Training settings</h3><div class="recipe" id="hyperparameters"></div><p class="note" id="selection-rule"></p></div></div>
+        <figure class="figure"><img src="data:image/png;base64,__FIGURE_CONTROL__" alt="Archived comparison of joint-only controls and multi-task shared-bottom and MMoE models."><figcaption class="caption">A direct joint model is a serious control: auxiliary click prediction does not automatically improve conversion ranking.</figcaption></figure>
+      </section>
+
+      <section id="limits"><div class="section-head"><span class="eyebrow">05 / Boundaries & provenance</span><div><h2>What this study can support.</h2><p>The MMoE has a modest mean AP advantage at 3M, while top-budget capture changes sign across budgets and seeds. Treat all subgroup patterns as exploratory.</p></div></div>
+        <div class="columns"><div><h3>Known limits</h3><p>The source is a subsampled month of logged impressions. Only shown ads are ranked here; candidate retrieval, online serving, and causal lift are outside the evidence.</p><p>The label uses delayed outcomes. The data audit checked a maximum positive delay below 30 days, but anonymization prevents independent proof that all categorical context was constructed before display.</p><p>Source conversion identifiers sometimes span users or timestamps, and the observed distinct count does not reconcile with the dataset’s published “45K conversions” headline. The fixed test slice was viewed in prior work, so it is not a fresh final holdout.</p><p>Three training seeds on fixed rows show run variation; they are not a confidence interval over users, time windows, or new traffic.</p></div><div><h3>Trace the evidence</h3><p>All numbers are derived at build time from saved result JSON. The PNG figures are embedded from archived plots. Run metrics hashes are checked against the saved index; the source and evaluation identities are checked across records. Raw predictions and identifiers are not embedded.</p><dl class="hashes" id="hashes"></dl><p class="note">Archived paths: <code>results/source_validity_audit.json</code>, <code>results/train_3m_sampling.json</code>, <code>results/pilot_1m_single_task_control.json</code>, <code>results/spike_3m/16367838e41322d7/{manifest,summary,index,interpretation}.json</code>, <code>results/spike_3m_diagnostics.json</code>.</p><p class="note">Dataset: <a href="https://ailab.criteo.com/criteo-attribution-modeling-bidding-dataset/">Criteo attribution modeling and bidding dataset</a>. The link is optional; this report itself works offline.</p></div></div>
+      </section>
+    </main>
+    <footer><span>Offline results explorer · logged impressions, fixed validation rows</span><span>No live scoring or causal lift claim</span></footer>
+  </div>
+  <noscript><p class="shell">Enable JavaScript to view the archived metrics and interactive comparisons. The narrative and evidence figures remain available.</p></noscript>
+  <script>
+    const study = JSON.parse(document.getElementById('case-data').textContent);
+    const byId = id => document.getElementById(id);
+    const number = count => new Intl.NumberFormat('en-US').format(count);
+    const percent = (fraction, digits = 2) => `${(fraction * 100).toFixed(digits)}%`;
+    const fixed = (metric, digits = 4) => metric.toFixed(digits);
+    const keys = Object.keys(study.models);
+    const modelSelect = byId('model-select');
+    for (const key of keys) modelSelect.add(new Option(study.models[key].name, key));
+    modelSelect.value = 'mmoe_3_experts';
+
+    byId('hero-ap').textContent = fixed(study.models.mmoe_3_experts.spike.average_precision);
+    byId('source-count').textContent = `${(study.source.rows / 1e6).toFixed(2)}M`;
+    byId('train-count').textContent = `${(study.sample.train_later / 1e6).toFixed(1)}M`;
+    byId('positive-count').textContent = number(study.sample.positives);
+    byId('seed-count').textContent = number(study.seeds.length);
+    byId('source-scope').textContent = `${number(study.source.rows)} impressions`;
+    byId('train-scope').textContent = `${number(study.sample.train_earlier)} → ${number(study.sample.train_later)}`;
+    byId('eval-scope').textContent = `${number(study.sample.validation)} validation / ${number(study.sample.test)} test`;
+    byId('feature-list').textContent = study.features.join(', ');
+    byId('excluded-list').textContent = `Excluded: ${study.excluded.join(', ')}. Click and conversion are targets or outcome fields, not display-time inputs.`;
+
+    byId('scale-table').innerHTML = keys.map(key => {
+      const model = study.models[key];
+      const gain = model.spike.average_precision - model.pilot.average_precision;
+      return `<tr><td>${model.name}</td><td>${fixed(model.pilot.average_precision)}</td><td>${fixed(model.spike.average_precision)}</td><td>+${fixed(gain)}</td><td>${fixed(model.pilot.log_loss)}</td><td>${fixed(model.spike.log_loss)}</td></tr>`;
+    }).join('');
+
+    const cohortNames = {seen_user_in_3m_train:'Seen in 3M train', unseen_user_in_3m_train:'Unseen in 3M train'};
+    byId('cohort-table').innerHTML = Object.entries(study.cohorts).map(([key, cohort]) => {
+      const mean = model => study.seeds.reduce((sum, seed) => sum + cohort.models[model][String(seed)].recall, 0) / study.seeds.length;
+      const mmoe = mean('mmoe_3_experts');
+      const direct = mean('direct_joint_mlp');
+      return `<tr><td>${cohortNames[key]}</td><td>${number(cohort.rows)}</td><td>${number(cohort.positives)}</td><td>${percent(cohort.positives / cohort.rows)}</td><td>${percent(mmoe)}</td><td>${percent(direct)}</td><td>${((mmoe - direct) * 100).toFixed(2)}</td></tr>`;
+    }).join('');
+    const campaign = study.campaign_support;
+    byId('campaign-support').textContent = `${campaign.eligible_campaigns} of ${campaign.total_campaigns} campaigns (at least ${number(campaign.min_rows)} rows and ${campaign.min_positives} positives)`;
+    const mmoe = study.models.mmoe_3_experts.spike;
+    const direct = study.models.direct_joint_mlp.spike;
+    byId('calibration-copy').textContent = `At 3M rows, MMoE mean validation LogLoss is ${fixed(mmoe.log_loss, 6)} versus ${fixed(direct.log_loss, 6)} for the direct joint model; 10-bin ECE is ${fixed(mmoe.ece_10_bins, 4)} versus ${fixed(direct.ece_10_bins, 4)}. ECE is a coarse calibration summary, so inspect the decile curves alongside it.`;
+
+    const recipeNames = {click_bce_plus_joint_bce:'Click BCE + joint BCE', joint_bce_only:'Joint BCE only'};
+    byId('recipes').innerHTML = keys.map(key => `<p><strong>${study.models[key].name}</strong>${recipeNames[study.models[key].recipe]}</p>`).join('');
+    const hp = study.hyperparameters;
+    const settings = [
+      ['Batch size',number(hp.batch_size)], ['Learning rate',hp.learning_rate],
+      ['Weight decay',hp.weight_decay], ['Embedding dimension',hp.embedding_dimension],
+      ['Max epochs',hp.max_epochs], ['Patience',hp.patience],
+      ['Shared-bottom widths',hp.shared_bottom_widths.join(' → ')],
+      ['MMoE experts / width',`${hp.mmoe_experts} / ${hp.mmoe_expert_width}`]
+    ];
+    byId('hyperparameters').innerHTML = settings.map(([label, metric]) => `<p><strong>${label}</strong>${metric}</p>`).join('');
+    byId('selection-rule').textContent = `Checkpoint selection: ${study.selection_rule}`;
+    byId('hashes').innerHTML = [
+      ['Source gzip SHA-256',study.source.sha256], ['Source revision',study.source.revision],
+      ['Config SHA-256',study.provenance.config_sha256],
+      ['Manifest SHA-256',study.provenance.manifest_sha256],
+      ['Summary SHA-256',study.provenance.summary_sha256],
+      ['Diagnostics SHA-256',study.provenance.diagnostics_sha256],
+      ['Fixed evaluation rows SHA-256',study.provenance.evaluation_sha256]
+    ].map(([label, hash]) => `<dt>${label}</dt><dd>${hash}</dd>`).join('');
+
+    function viewTopK(model, budget, seed) {
+      if (seed === 'mean') {
+        const top = model.mean[budget];
+        return {...top, k: Math.ceil(study.sample.validation * (budget === '1_percent' ? .01 : .05)), positives_captured: top.recall * study.sample.positives};
+      }
+      return model.runs[seed].top_k[budget];
+    }
+    function updateView() {
+      const selected = modelSelect.value;
+      const budget = byId('budget-select').value;
+      const seed = byId('seed-select').value;
+      const budgetLabel = budget === '1_percent' ? '1%' : '5%';
+      const selectedTop = viewTopK(study.models[selected], budget, seed);
+      const seedLabel = seed === 'mean' ? 'three-seed mean' : `seed ${seed}`;
+      byId('selection-title').textContent = `${study.models[selected].name} · top ${budgetLabel} · ${seedLabel}`;
+      byId('selection-explainer').textContent = `K = ceil(${budgetLabel} × ${number(study.sample.validation)} validation impressions) = ${number(selectedTop.k)}. The selected model captures ${seed === 'mean' ? selectedTop.positives_captured.toFixed(1) + ' positives on average' : number(selectedTop.positives_captured) + ' positives'} of ${number(study.sample.positives)}; recall ${percent(selectedTop.recall)}. This is an archived ranking, not a new score.`;
+      byId('bars').innerHTML = keys.map(key => {
+        const top = viewTopK(study.models[key], budget, seed);
+        return `<div class="bar-row ${key === selected ? 'selected' : ''}"><span class="row-label">${study.models[key].name}</span><span class="bar-track"><span class="bar-fill" style="width:${Math.min(top.recall / .4 * 100, 100)}%"></span></span><span class="bar-value">${percent(top.recall, 1)}</span></div>`;
+      }).join('');
+      byId('topk-chart').setAttribute('aria-label', `Joint positive recall in the top ${budgetLabel}, ${seedLabel}, across five models`);
+      byId('topk-table').innerHTML = keys.map(key => {
+        const top = viewTopK(study.models[key], budget, seed);
+        const captured = seed === 'mean' ? top.positives_captured.toFixed(1) : number(top.positives_captured);
+        return `<tr class="${key === selected ? 'selected' : ''}"><td>${study.models[key].name}</td><td>${captured}</td><td>${percent(top.recall)}</td><td>${percent(top.precision)}</td><td>${fixed(top.lift_vs_prevalence, 2)}×</td></tr>`;
+      }).join('');
+      byId('topk-note').textContent = seed === 'mean'
+        ? `Captured positives are arithmetic means across seeds, so decimals are expected. ${study.provenance.top_k_rule}.`
+        : `${study.provenance.top_k_rule}. All models use the same fixed validation rows.`;
+      const paired = study.seeds.map(runSeed => {
+        const first = study.models.mmoe_3_experts.runs[String(runSeed)].top_k[budget].positives_captured;
+        const second = study.models.direct_joint_mlp.runs[String(runSeed)].top_k[budget].positives_captured;
+        return [runSeed, first - second];
+      });
+      byId('paired-explanation').textContent = `MMoE minus direct joint MLP at the global top ${budgetLabel}: additional joint positives captured by each training seed. The signs matter more than a small mean advantage; seeds share validation rows and are not independent traffic samples.`;
+      byId('paired-seeds').innerHTML = paired.map(([runSeed, delta]) => `<div><span>Seed ${runSeed}</span><strong>${delta > 0 ? '+' : ''}${delta}</strong><span>captured positives vs direct</span></div>`).join('');
+    }
+    for (const select of [modelSelect, byId('budget-select'), byId('seed-select')]) select.addEventListener('change', updateView);
+    updateView();
+  </script>
+</body>
+</html>
