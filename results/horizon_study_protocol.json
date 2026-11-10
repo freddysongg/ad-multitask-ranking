@@ -1,0 +1,84 @@
+{
+  "analysis_scope": "retrospective same-period logged impressions; no historical online or future-period lift claim",
+  "bootstrap": {
+    "replicates": 200,
+    "seed": 2029,
+    "unit": "published uid unique user identifier",
+    "weights": "same resampled uid multiplicities across both horizons, both models, and all three fixed seeds"
+  },
+  "decision": {
+    "primary": "mean over seeds of AP(MMoE) minus AP(direct joint) at 30 days and the 30-day minus 7-day change in that gap",
+    "support_if": "both paired uid-bootstrap 95-percent percentile intervals have lower bounds greater than zero",
+    "secondary_no_veto": [
+      "joint log loss",
+      "joint Brier score",
+      "joint ECE with 10 equal-width bins",
+      "top-1-percent and top-5-percent positive capture"
+    ],
+    "training_seed_scope": "conditional on fixed seeds 42, 43, and 44; bootstrap does not estimate retraining variation"
+  },
+  "feature_fields": [
+    "campaign",
+    "cat1",
+    "cat2",
+    "cat3",
+    "cat4",
+    "cat5",
+    "cat6",
+    "cat7",
+    "cat8",
+    "cat9"
+  ],
+  "label": {
+    "definition": "click == 1 and conversion == 1 and 0 <= conversion_timestamp - impression_timestamp <= horizon_seconds",
+    "horizons_seconds_inclusive": [604800, 2592000],
+    "negative_followup": "publisher-defined; independently unverified",
+    "time_origin": "impression, not click"
+  },
+  "model": {
+    "arms": ["mmoe_3_experts", "direct_joint_mlp"],
+    "checkpoint_selection": "validation joint log loss only",
+    "seven_day_checkpoint_config_sha256": "87c6d1ffbbc4fdfb686097dd883c78c88886ff9cbd0f99ce6c871d0b3e8e6d6d",
+    "seeds": [42, 43, 44],
+    "training": {
+      "batch_size": 1024,
+      "click_loss_weight": 1,
+      "learning_rate": 0.003,
+      "max_epochs": 12,
+      "patience": 3,
+      "vocabulary_fit": "train only",
+      "weight_decay": 0.00001
+    }
+  },
+  "resource_cap": {
+    "cpu_cores": 2,
+    "evaluation_timeout_seconds": 3600,
+    "max_requested_compute_usd_at_recorded_rates": 0.633024,
+    "memory_mib": 8192,
+    "training_runs": 6,
+    "training_timeout_seconds_per_run": 1800
+  },
+  "source": {
+    "expanded_data_manifest_sha256": "4945a277648bd2eef82ea987b2b173fbfc71d2578e9770aa83bec39ba004b343",
+    "original_sample_manifest_sha256": "9ce11a9c849bc8d92ae7352aff01e97fd089fb6e82db50836ac8a55d8ec836d8",
+    "prior_seven_day_manifest_sha256": "1b7bcdd4529b14011d94c15058b4a81c3291fc69179d35164cb6695f0c03d80a",
+    "source_audit_sha256": "e50877658e24db8538bdf491a08cc2c0584e81dc05cecf013a6045a2540195b9",
+    "source_gzip_sha256": "94ac7a465564349bc7ba008602211d5990a3c53cc133abc0aadef61ea2391a98",
+    "source_rows": 16468027,
+    "seven_day_scale_comparison_sha256": "ae77cfc78e4242ceca1884129302faa3eb28948534870535c791b69826b3fe9d"
+  },
+  "test_selection": {
+    "algorithm": "fixed reservoir over unused late-window source ordinals, sorted by impression timestamp and source ordinal",
+    "excluded": [
+      "original million-row sample",
+      "old 500k holdout",
+      "seven-day 500k test seed 2026",
+      "seven-day scale 500k test seed 2027"
+    ],
+    "expected_eligible_rows_after_exclusion": 868269,
+    "rows": 500000,
+    "seed": 2029,
+    "window_seconds_half_open": [2246400, 2671200]
+  },
+  "version": 1
+}
