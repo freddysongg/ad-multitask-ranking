@@ -31,6 +31,8 @@ METRICS = ("average_precision", "log_loss")
 CURVE_SELECTION = "minimum validation click BCE plus joint BCE"
 CONTROL_SELECTION = "minimum validation joint BCE (LogLoss)"
 SCALE_TRAIN_SIZES = (699999, 3000000)
+TOP_K_FRACTIONS = {"1_percent": 0.01, "5_percent": 0.05}
+DIAGNOSTIC_CURVE_MODELS = ("mmoe_3_experts", "direct_joint_mlp")
 COLORS = {
     "linear_two_head": "#0072B2",
     "shared_bottom": "#E69F00",
@@ -445,3 +447,314 @@ def scale_spike() -> None:
     output_path = RESULTS / "validation_scale_spike.png"
     output_path.write_bytes(png_bytes)
     print(f"Wrote {output_path} ({len(png_bytes):,} bytes)")
+
+
+def _validate_diagnostic_sources(
+    diagnostic_result: dict,
+    status: dict,
+    manifest: dict,
+    index: dict,
+    actual_hashes: dict[str, str],
+) -> None:
+    provenance = diagnostic_result["provenance"]
+    validation = diagnostic_result["validation"]
+    config = manifest["config"]
+    expected_runs = {
+        f"{model_name}_seed_{seed}"
+        for model_name in CONTROL_MODELS for seed in SEEDS
+    }
+    if (status["status"] != "complete" or index["status"] != "complete"
+            or set(index["completed"]) != expected_runs):
+        raise ValueError("Diagnostic source run is incomplete")
+    if (status["config_sha256"] != manifest["config_sha256"]
+            or status["config_sha256"] != index["config_sha256"]
+            or status["config_sha256"] != provenance["run_config_sha256"]):
+        raise ValueError("Diagnostic run configuration differs")
+    for provenance_field, hash_name in (
+        ("analysis_code_sha256", "analysis_code"),
+        ("manifest_sha256", "manifest"),
+        ("summary_sha256", "summary"),
+        ("index_sha256", "index"),
+        ("evaluation_context_sha256", "evaluation_context"),
+    ):
+        if provenance[provenance_field] != actual_hashes[hash_name]:
+            raise ValueError(f"Diagnostic {provenance_field} differs from input")
+    if (status["summary_sha256"] != actual_hashes["summary"]
+            or manifest["evaluation_rows_tsv_gzip_sha256"]
+            != actual_hashes["evaluation_context"]
+            or provenance["input_artifact_hashes"] != index["completed"]):
+        raise ValueError("Diagnostic input artifact hashes differ")
+    if (provenance["ranking_scope"] != "offline ranking among logged impressions only"
+            or not provenance["test_scope"].startswith("excluded from diagnostics")
+            or not provenance["pr_curve_display"].startswith(
+                "threshold points downsampled to at most 1500 for plotting"
+            )
+            or tuple(provenance["fractions"]) != tuple(TOP_K_FRACTIONS.values())):
+        raise ValueError("Diagnostic scope or top-K fractions differ")
+    if (validation["rows"] != config["splits"]["validation"]["rows"]
+            or validation["positives"] != config["splits"]["validation"]["joint_positive"]
+            or set(validation["models"]) != set(CONTROL_MODELS)):
+        raise ValueError("Diagnostic validation labels or models differ")
+
+
+def _extract_diagnostic_curves(validation: dict) -> dict:
+    curves = {}
+    expected_curves = {
+        f"{model_name}_seed_{seed}"
+        for model_name in DIAGNOSTIC_CURVE_MODELS for seed in SEEDS
+    }
+    if set(validation["display_curves"]) != expected_curves:
+        raise ValueError("Diagnostic display curves differ")
+    for model_name in DIAGNOSTIC_CURVE_MODELS:
+        for seed in SEEDS:
+            run_name = f"{model_name}_seed_{seed}"
+            curve = validation["display_curves"][run_name]
+            pr_points = curve["pr_display_points"]
+            deciles = curve["calibration_equal_count_deciles"]
+            if (not pr_points or len(deciles) != 10
+                    or any(right[0] < left[0] for left, right in zip(pr_points, pr_points[1:]))
+                    or any(not 0 <= coordinate <= 1 for point in pr_points
+                           for coordinate in point)
+                    or sum(decile["rows"] for decile in deciles) != validation["rows"]):
+                raise ValueError("Diagnostic PR or calibration coordinates differ")
+            curves[run_name] = {"pr": pr_points, "calibration": deciles}
+    return curves
+
+
+def extract_diagnostic_plot_payload(
+    diagnostic_result: dict,
+    status: dict,
+    manifest: dict,
+    index: dict,
+    actual_hashes: dict[str, str],
+) -> dict:
+    """Validate archived inputs and isolate the plotted validation statistics."""
+    _validate_diagnostic_sources(diagnostic_result, status, manifest, index, actual_hashes)
+    validation = diagnostic_result["validation"]
+    model_rows = []
+    for model_name in CONTROL_MODELS:
+        model_result = validation["models"][model_name]
+        if set(model_result["runs"]) != {str(seed) for seed in SEEDS}:
+            raise ValueError("Diagnostic model seeds differ")
+        captures = {}
+        for fraction_name, fraction in TOP_K_FRACTIONS.items():
+            seed_recalls = []
+            for seed in SEEDS:
+                top_k = model_result["runs"][str(seed)]["top_k"][fraction_name]
+                expected_k = math.ceil(fraction * validation["rows"])
+                if top_k["k"] != expected_k or top_k["fraction"] != fraction:
+                    raise ValueError("Diagnostic top-K count differs")
+                if not 0 <= top_k["positives_captured"] <= expected_k:
+                    raise ValueError("Diagnostic top-K positive count is invalid")
+                expected_recall = top_k["positives_captured"] / validation["positives"]
+                if not math.isclose(top_k["recall"], expected_recall, abs_tol=1e-12):
+                    raise ValueError("Diagnostic top-K capture differs from counts")
+                seed_recalls.append(top_k["recall"])
+            stored = model_result["aggregate"][fraction_name]["recall"]
+            if (not math.isclose(stored["mean"], fmean(seed_recalls), abs_tol=1e-12)
+                    or not math.isclose(stored["sample_sd"], stdev(seed_recalls), abs_tol=1e-12)):
+                raise ValueError("Diagnostic capture summary differs from seeds")
+            captures[fraction_name] = {
+                "k": expected_k, "mean": stored["mean"],
+                "sample_sd": stored["sample_sd"], "seeds": seed_recalls,
+            }
+        model_rows.append({"model": model_name, "captures": captures})
+        seed_average_precision = [
+            model_result["runs"][str(seed)]["average_precision"] for seed in SEEDS
+        ]
+        stored_ap = model_result["aggregate"]["average_precision"]
+        if (not math.isclose(stored_ap["mean"], fmean(seed_average_precision), abs_tol=1e-12)
+                or not math.isclose(stored_ap["sample_sd"],
+                                    stdev(seed_average_precision), abs_tol=1e-12)):
+            raise ValueError("Diagnostic AP summary differs from seeds")
+
+    curves = _extract_diagnostic_curves(validation)
+
+    pair_differences = {}
+    for fraction_name in TOP_K_FRACTIONS:
+        pair_differences[fraction_name] = [
+            validation["models"]["mmoe_3_experts"]["runs"][str(seed)]["top_k"]
+            [fraction_name]["positives_captured"]
+            - validation["models"]["direct_joint_mlp"]["runs"][str(seed)]["top_k"]
+            [fraction_name]["positives_captured"]
+            for seed in SEEDS
+        ]
+    return {
+        "rows": validation["rows"],
+        "positives": validation["positives"],
+        "models": model_rows,
+        "curves": curves,
+        "pair_differences": pair_differences,
+        "mean_ap": {
+            model_name: validation["models"][model_name]["aggregate"]["average_precision"]["mean"]
+            for model_name in DIAGNOSTIC_CURVE_MODELS
+        },
+    }
+
+
+def _plot_topk_capture(payload: dict) -> bytes:
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FormatStrFormatter
+
+    figure, axes = plt.subplots(1, 2, figsize=(16, 7.3))
+    figure.suptitle("Validation conversion capture among top-ranked impressions",
+                    x=0.055, ha="left", fontsize=18, fontweight="bold", color="#17232D")
+    figure.text(0.055, 0.89,
+                f"Fixed logged validation set · {payload['rows']:,} impressions · "
+                f"{payload['positives']:,} joint positives",
+                fontsize=11, color="#40515F")
+    for axis, fraction_name in zip(axes, TOP_K_FRACTIONS):
+        fraction = TOP_K_FRACTIONS[fraction_name]
+        title = f"Top {fraction:.0%} (K = {math.ceil(fraction * payload['rows']):,})"
+        for position, row in enumerate(payload["models"]):
+            capture = row["captures"][fraction_name]
+            color = COLORS[row["model"]]
+            for offset, seed_capture in zip((-0.18, 0, 0.18), capture["seeds"]):
+                axis.scatter(seed_capture * 100, position + offset, color=color,
+                             s=32, alpha=0.63, zorder=3)
+            axis.errorbar(capture["mean"] * 100, position,
+                          xerr=capture["sample_sd"] * 100, color=color, marker="D",
+                          markersize=7, markeredgecolor="white", markeredgewidth=0.8,
+                          capsize=5, linewidth=2.3, zorder=4)
+        axis.set_title(title, loc="left", fontsize=13, pad=12)
+        axis.set_xlabel("Share of validation conversions captured (%) · zoomed axis")
+        axis.set_yticks(range(len(CONTROL_MODELS)),
+                        [LABELS[model_name] for model_name in CONTROL_MODELS])
+        axis.invert_yaxis()
+        axis.grid(axis="x", color="#DEE5E9", linewidth=0.8)
+        axis.set_axisbelow(True)
+        axis.spines[["top", "right"]].set_visible(False)
+        axis.xaxis.set_major_formatter(FormatStrFormatter("%.1f"))
+        values = [seed * 100 for row in payload["models"]
+                  for seed in row["captures"][fraction_name]["seeds"]]
+        spread = max(values) - min(values)
+        axis.set_xlim(min(values) - max(spread * 0.12, 0.1),
+                      max(values) + max(spread * 0.12, 0.1))
+    axes[1].tick_params(axis="y", labelleft=False)
+    top_one = payload["pair_differences"]["1_percent"]
+    top_five = payload["pair_differences"]["5_percent"]
+    figure.text(0.055, 0.115,
+                f"MMoE − direct positives captured, seeds 42/43/44: "
+                f"top 1% {top_one} · top 5% {top_five}",
+                fontsize=10, color="#17232D")
+    figure.text(0.055, 0.052,
+                "K = ceil(fraction × rows); random selection expects 1% / 5% capture. "
+                "Circles = seeds, diamonds = means, whiskers = ±1 seed SD "
+                "(not confidence intervals).\n"
+                "Horizontal axes are zoomed; only logged validation impressions are ranked.",
+                fontsize=9, color="#40515F", linespacing=1.5)
+    figure.subplots_adjust(left=0.27, right=0.97, top=0.82, bottom=0.23, wspace=0.16)
+    return _save_png(figure)
+
+
+def _plot_pr_calibration(payload: dict) -> bytes:
+    import matplotlib.pyplot as plt
+
+    figure, axes = plt.subplots(1, 2, figsize=(15, 6.8))
+    figure.suptitle("Validation ranking and probability diagnostics",
+                    x=0.075, ha="left", fontsize=18, fontweight="bold", color="#17232D")
+    figure.text(0.075, 0.885,
+                f"MMoE vs direct joint MLP · same {payload['rows']:,} "
+                "logged impressions · 3 training seeds",
+                fontsize=11, color="#40515F")
+    for model_name in DIAGNOSTIC_CURVE_MODELS:
+        color = COLORS[model_name]
+        for seed in SEEDS:
+            curve = payload["curves"][f"{model_name}_seed_{seed}"]
+            pr_points = curve["pr"]
+            axes[0].plot([point[0] for point in pr_points],
+                         [point[1] for point in pr_points], color=color,
+                         linewidth=1.15, alpha=0.42)
+            deciles = curve["calibration"]
+            axes[1].plot([entry["mean_predicted"] for entry in deciles],
+                         [entry["observed_rate"] for entry in deciles],
+                         color=color, linewidth=1.1, alpha=0.36, marker="o", markersize=3)
+        exact_ap_label = (
+            f"{LABELS[model_name]} · exact mean AP {payload['mean_ap'][model_name]:.4f}"
+        )
+        axes[0].plot([], [], color=color, linewidth=2.5, label=exact_ap_label)
+        mean_x = [fmean(payload["curves"][f"{model_name}_seed_{seed}"]["calibration"][bin_index]
+                        ["mean_predicted"] for seed in SEEDS) for bin_index in range(10)]
+        mean_y = [fmean(payload["curves"][f"{model_name}_seed_{seed}"]["calibration"][bin_index]
+                        ["observed_rate"] for seed in SEEDS) for bin_index in range(10)]
+        axes[1].plot(mean_x, mean_y, color=color, linewidth=2.1, marker="D",
+                     markersize=4, label=LABELS[model_name])
+    axes[0].axhline(payload["positives"] / payload["rows"],
+                    color="#798894", linestyle="--", linewidth=1, label="Validation prevalence")
+    axes[0].set_xlim(0, 0.40)
+    axes[0].set_ylim(0, 1)
+    axes[0].set_title("Precision–recall · early recall detail", loc="left", fontsize=13, pad=12)
+    axes[0].set_xlabel("Recall (0–0.40 shown)")
+    axes[0].set_ylabel("Precision")
+    axes[0].legend(loc="upper right", fontsize=8, frameon=False)
+    axes[0].grid(color="#DEE5E9", linewidth=0.8)
+    axes[0].set_axisbelow(True)
+    axes[0].spines[["top", "right"]].set_visible(False)
+    calibration_values = [entry[key]
+                          for curve in payload["curves"].values()
+                          for entry in curve["calibration"]
+                          for key in ("mean_predicted", "observed_rate")]
+    limit = max(calibration_values) * 1.1
+    axes[1].plot([0, limit], [0, limit], color="#798894",
+                 linestyle="--", linewidth=1, label="Perfect calibration")
+    axes[1].set_xlim(0, limit)
+    axes[1].set_ylim(0, limit)
+    axes[1].set_aspect("equal", adjustable="box")
+    axes[1].set_title("Calibration · equal-count deciles", loc="left", fontsize=13, pad=12)
+    axes[1].set_xlabel("Mean predicted joint probability")
+    axes[1].set_ylabel("Observed joint conversion rate")
+    axes[1].legend(loc="upper left", fontsize=8, frameon=False)
+    axes[1].grid(color="#DEE5E9", linewidth=0.8)
+    axes[1].set_axisbelow(True)
+    axes[1].spines[["top", "right"]].set_visible(False)
+    figure.text(0.075, 0.055,
+                "PR display curves are downsampled; legend AP uses every threshold. "
+                "Calibration bins contain equal row counts, unlike the archived equal-width ECE.\n"
+                "Seed traces are translucent; calibration diamonds are seed means. "
+                "Test rows are not shown.",
+                fontsize=9, color="#40515F", linespacing=1.5)
+    figure.subplots_adjust(left=0.075, right=0.97, top=0.82, bottom=0.21, wspace=0.24)
+    return _save_png(figure)
+
+
+@app.function(image=plot_image, cpu=1, memory=1024, timeout=180)
+def render_diagnostics(payload: dict) -> tuple[bytes, bytes]:
+    """Render saved-prediction diagnostics on Modal."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    return _plot_topk_capture(payload), _plot_pr_calibration(payload)
+
+
+@app.local_entrypoint()
+def diagnostic_plots() -> None:
+    """Plot validated archived diagnostics without retraining a model."""
+    diagnosis_path = RESULTS / "spike_3m_diagnostics.json"
+    diagnosis = json.loads(diagnosis_path.read_text())
+    status = json.loads((RESULTS / "spike_3m_status.json").read_text())
+    run_directory = RESULTS / "spike_3m" / status["config_sha256"][:16]
+    manifest_path = run_directory / "manifest.json"
+    index_path = run_directory / "index.json"
+    summary_path = run_directory / "summary.json"
+    evaluation_path = run_directory / "evaluation_rows.tsv.gz"
+    hashes = {
+        "analysis_code": hashlib.sha256((ROOT / "diagnose_spike.py").read_bytes()).hexdigest(),
+        "manifest": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+        "summary": hashlib.sha256(summary_path.read_bytes()).hexdigest(),
+        "index": hashlib.sha256(index_path.read_bytes()).hexdigest(),
+        "evaluation_context": hashlib.sha256(evaluation_path.read_bytes()).hexdigest(),
+    }
+    payload = extract_diagnostic_plot_payload(
+        diagnosis, status, json.loads(manifest_path.read_text()),
+        json.loads(index_path.read_text()), hashes,
+    )
+    capture_png, curves_png = render_diagnostics.remote(payload)
+    for filename, png_bytes in (
+        ("validation_topk_capture.png", capture_png),
+        ("validation_pr_calibration.png", curves_png),
+    ):
+        if not png_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(f"Modal returned invalid diagnostic PNG: {filename}")
+        output_path = RESULTS / filename
+        output_path.write_bytes(png_bytes)
+        print(f"Wrote {output_path} ({len(png_bytes):,} bytes)")

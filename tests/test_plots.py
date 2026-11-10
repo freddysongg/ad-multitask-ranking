@@ -7,7 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from plot_results import CONTROL_MODELS, SEEDS, extract_plot_payload, extract_scale_plot_payload
+from plot_results import (
+    CONTROL_MODELS, SEEDS, extract_diagnostic_plot_payload,
+    extract_plot_payload, extract_scale_plot_payload,
+)
 
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -179,4 +182,89 @@ def test_scale_payload_rejects_incomplete_and_mismatched_records(
     with pytest.raises(ValueError, match="mean differs"):
         extract_scale_plot_payload(
             control, sampling, changed_record, "synthetic-summary-hash"
+        )
+
+
+@pytest.fixture(name="diagnostic_records")
+def diagnostic_records_fixture() -> tuple[dict, dict, dict, dict, dict[str, str]]:
+    diagnosis = json.loads((RESULTS / "spike_3m_diagnostics.json").read_text())
+    status = json.loads((RESULTS / "spike_3m_status.json").read_text())
+    run_directory = RESULTS / "spike_3m" / status["config_sha256"][:16]
+    manifest_path = run_directory / "manifest.json"
+    summary_path = run_directory / "summary.json"
+    index_path = run_directory / "index.json"
+    evaluation_path = run_directory / "evaluation_rows.tsv.gz"
+    hashes = {
+        "analysis_code": hashlib.sha256(
+            (RESULTS.parent / "diagnose_spike.py").read_bytes()
+        ).hexdigest(),
+        "manifest": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+        "summary": hashlib.sha256(summary_path.read_bytes()).hexdigest(),
+        "index": hashlib.sha256(index_path.read_bytes()).hexdigest(),
+        "evaluation_context": hashlib.sha256(evaluation_path.read_bytes()).hexdigest(),
+    }
+    return (
+        diagnosis, status, json.loads(manifest_path.read_text()),
+        json.loads(index_path.read_text()), hashes,
+    )
+
+
+def test_diagnostic_payload_uses_saved_validation_only(
+    diagnostic_records: tuple[dict, dict, dict, dict, dict[str, str]],
+) -> None:
+    diagnosis, status, manifest, index, hashes = diagnostic_records
+    payload = extract_diagnostic_plot_payload(diagnosis, status, manifest, index, hashes)
+
+    assert payload["rows"] == 150001
+    assert payload["positives"] == 7217
+    assert len(payload["models"]) == 5
+    assert len(payload["curves"]) == 6
+    assert payload["pair_differences"] == {
+        "1_percent": [5, 17, -31], "5_percent": [2, 11, -8],
+    }
+    assert "test_joint" not in repr(payload)
+    assert "test_scope" not in repr(payload)
+
+
+def test_diagnostic_payload_rejects_incomplete_or_altered_inputs(
+    diagnostic_records: tuple[dict, dict, dict, dict, dict[str, str]],
+) -> None:
+    diagnosis, status, manifest, index, hashes = diagnostic_records
+    incomplete_status = copy.deepcopy(status)
+    incomplete_status["status"] = "in_progress"
+    with pytest.raises(ValueError, match="incomplete"):
+        extract_diagnostic_plot_payload(
+            diagnosis, incomplete_status, manifest, index, hashes,
+        )
+
+    changed_hashes = dict(hashes)
+    changed_hashes["summary"] = "changed"
+    with pytest.raises(ValueError, match="summary_sha256"):
+        extract_diagnostic_plot_payload(
+            diagnosis, status, manifest, index, changed_hashes,
+        )
+
+    changed_diagnosis = copy.deepcopy(diagnosis)
+    changed_diagnosis["validation"]["models"]["mmoe_3_experts"]["runs"]["42"][
+        "top_k"
+    ]["1_percent"]["positives_captured"] += 1
+    with pytest.raises(ValueError, match="capture differs from counts"):
+        extract_diagnostic_plot_payload(
+            changed_diagnosis, status, manifest, index, hashes,
+        )
+
+    missing_curves = copy.deepcopy(diagnosis)
+    missing_curves["validation"]["display_curves"].pop("direct_joint_mlp_seed_44")
+    with pytest.raises(ValueError, match="display curves differ"):
+        extract_diagnostic_plot_payload(
+            missing_curves, status, manifest, index, hashes,
+        )
+
+    changed_ap = copy.deepcopy(diagnosis)
+    changed_ap["validation"]["models"]["mmoe_3_experts"]["aggregate"][
+        "average_precision"
+    ]["mean"] += 0.01
+    with pytest.raises(ValueError, match="AP summary differs"):
+        extract_diagnostic_plot_payload(
+            changed_ap, status, manifest, index, hashes,
         )
