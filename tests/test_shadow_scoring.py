@@ -106,6 +106,7 @@ def test_scorer_restores_fixed_arms_from_feature_snapshot_only(
         tensor=lambda encoded, dtype: encoded, inference_mode=nullcontext,
     )
     monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setattr(shadow, "BATCH_SIZE", 1)
     restored: list[tuple[str, str, int]] = []
     vocabulary = Vocabulary(
         ({"campaign": 1}, *({"cat": 1} for _ in range(9))),
@@ -130,8 +131,17 @@ def test_scorer_restores_fixed_arms_from_feature_snapshot_only(
     )
     assert restored == [("fixed-config", arm, 42) for arm in shadow.MODEL_ARMS]
     assert result["rows"] == 2
-    assert result["batch_latency"][shadow.MODEL_ARMS[0]]["batch_count"] == 1
+    assert result["batch_latency"][shadow.MODEL_ARMS[0]]["batch_count"] == 2
     assert result["batch_latency"][shadow.MODEL_ARMS[0]]["batch_size"] == shadow.BATCH_SIZE
+    timing_artifact = result["batch_timings"]
+    timing_path = tmp_path / timing_artifact["path"]
+    spike.verify_artifact(timing_path, timing_artifact["sha256"])
+    timing_samples = json.loads(timing_path.read_text(encoding="utf-8"))
+    assert timing_samples["unit"] == "seconds"
+    assert timing_samples["rows"] == 2
+    assert shadow.summarize_batch_timings(timing_samples["samples_by_arm"]) == (
+        result["batch_latency"]
+    )
     with gzip.open(tmp_path / "scores.tsv.gz", "rt", encoding="utf-8") as source_file:
         scored = list(csv.DictReader(source_file, delimiter="\t"))
     assert [float(row["direct_joint_probability"]) for row in scored] == [0.2, 0.2]
@@ -221,13 +231,30 @@ def test_manifest_is_published_last_and_retry_verifies_artifacts(tmp_path: Path)
     attempt_directory.mkdir(parents=True)
     feature_path = attempt_directory / "features.tsv.gz"
     feature_hash = spike.atomic_write_bytes(feature_path, b"features")
+    timing_path = attempt_directory / shadow.BATCH_TIMINGS_NAME
+    timings = {
+        "unit": "seconds", "batch_size": shadow.BATCH_SIZE, "rows": 2,
+        "samples_by_arm": {arm: [0.01] for arm in shadow.MODEL_ARMS},
+    }
+    timing_hash = spike.atomic_write_json(timing_path, timings)
     assert shadow.complete_manifest(run_directory, "fixed") is None
     manifest = {
         "status": "complete", "config_sha256": "fixed",
-        "artifacts": {"features": {
-            "path": "attempts/first/features.tsv.gz", "sha256": feature_hash,
-        }},
-        "summary": {"rows": 2},
+        "artifacts": {
+            "features": {
+                "path": "attempts/first/features.tsv.gz", "sha256": feature_hash,
+            },
+            "scores": {
+                "path": "attempts/first/features.tsv.gz", "sha256": feature_hash,
+            },
+            "batch_timings": {
+                "path": f"attempts/first/{shadow.BATCH_TIMINGS_NAME}",
+                "sha256": timing_hash,
+            },
+        },
+        "summary": {"rows": 2, "batch_latency": shadow.summarize_batch_timings(
+            timings["samples_by_arm"]
+        )},
     }
     spike.atomic_write_json(run_directory / "manifest.json", manifest)
     assert shadow.complete_manifest(run_directory, "fixed") == manifest
@@ -235,6 +262,30 @@ def test_manifest_is_published_last_and_retry_verifies_artifacts(tmp_path: Path)
         shadow.complete_manifest(run_directory, "changed")
     spike.atomic_write_bytes(feature_path, b"partial overwrite")
     with pytest.raises(ValueError):
+        shadow.complete_manifest(run_directory, "fixed")
+
+
+def test_complete_manifest_rejects_unreproducible_latency(tmp_path: Path) -> None:
+    run_directory = tmp_path / "run"
+    run_directory.mkdir()
+    artifact = run_directory / shadow.BATCH_TIMINGS_NAME
+    timings = {
+        "unit": "seconds", "batch_size": shadow.BATCH_SIZE, "rows": 2,
+        "samples_by_arm": {arm: [0.01] for arm in shadow.MODEL_ARMS},
+    }
+    digest = spike.atomic_write_json(artifact, timings)
+    manifest = {
+        "status": "complete", "config_sha256": "fixed",
+        "artifacts": {
+            "features": {"path": artifact.name, "sha256": digest},
+            "scores": {"path": artifact.name, "sha256": digest},
+            "batch_timings": {"path": artifact.name, "sha256": digest},
+        },
+        "summary": {"rows": 2, "batch_latency": {arm: {"batch_count": 0}
+                                                  for arm in shadow.MODEL_ARMS}},
+    }
+    spike.atomic_write_json(run_directory / "manifest.json", manifest)
+    with pytest.raises(ValueError, match="do not reproduce"):
         shadow.complete_manifest(run_directory, "fixed")
 
 
@@ -249,7 +300,9 @@ def test_batch_percentile_semantics() -> None:
         shadow.percentile_nearest(batch_seconds, 1.1)
 
 
-def test_pinned_context_rejects_changed_manifest() -> None:
+def test_pinned_context_rejects_changed_manifest(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     context = {
         "data_manifest_text": shadow.DATA_MANIFEST_PATH.read_text(encoding="utf-8"),
         "comparison_text": shadow.COMPARISON_PATH.read_text(encoding="utf-8"),
@@ -258,10 +311,23 @@ def test_pinned_context_rejects_changed_manifest() -> None:
             for name in shadow.CODE_FILES
         },
     }
-    manifest, comparison, _, config_hash = shadow._verified_context(context)
+    manifest, comparison, run_directory, config_hash = shadow._verified_context(context)
     assert manifest["test_selection"]["rows"] == shadow.ROWS
     assert comparison["provenance"]["expanded_config_sha256"] == shadow.ARCHIVE_CONFIG_SHA256
     assert len(config_hash) == 64
     changed_context = {**context, "data_manifest_text": json.dumps(manifest)}
     with pytest.raises(ValueError, match="Pinned input"):
         shadow._verified_context(changed_context)
+    original_hash = shadow.sha256_file
+    changed_code_hash = "1" * 64
+    changed_code = {**context["code_sha256"], "shadow_scoring.py": changed_code_hash}
+    monkeypatch.setattr(
+        shadow, "sha256_file",
+        lambda path: changed_code_hash if path.name == "shadow_scoring.py"
+        else original_hash(path),
+    )
+    _, _, changed_directory, changed_config_hash = shadow._verified_context({
+        **context, "code_sha256": changed_code,
+    })
+    assert changed_config_hash != config_hash
+    assert changed_directory != run_directory

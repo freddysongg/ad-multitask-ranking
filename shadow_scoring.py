@@ -38,6 +38,7 @@ SEED = 42
 ROWS = 500_000
 FEATURE_ONLY_FIELDS = ("row_index", "timestamp", *FEATURE_FIELDS)
 SCORE_FIELDS = ("row_index", "direct_joint_probability", "mmoe_joint_probability")
+BATCH_TIMINGS_NAME = "batch_timings.json"
 REFERENCE_FIELDS = (
     "row_index", "click_label", "joint7_label", "click_probability", "joint_probability",
 )
@@ -71,6 +72,28 @@ def percentile_nearest(values: list[float], fraction: float) -> float:
         raise ValueError("Percentile input is invalid")
     ordered = sorted(values)
     return ordered[max(0, math.ceil(fraction * len(ordered)) - 1)]
+
+
+def summarize_batch_timings(samples: dict[str, list[float]]) -> dict[str, dict]:
+    if set(samples) != set(MODEL_ARMS) or any(not values for values in samples.values()):
+        raise ValueError("Both arms require recorded batch timings")
+    if len({len(values) for values in samples.values()}) != 1:
+        raise ValueError("Both arms must have the same number of batches")
+    if any(not math.isfinite(sample) or sample < 0
+           for values in samples.values() for sample in values):
+        raise ValueError("Batch timing samples must be finite and nonnegative")
+    return {
+        arm: {
+            "batch_count": len(samples[arm]), "batch_size": BATCH_SIZE,
+            "p50_encode_and_forward_ms": 1000 * percentile_nearest(samples[arm], 0.5),
+            "p95_encode_and_forward_ms": 1000 * percentile_nearest(samples[arm], 0.95),
+            "scope": (
+                "CPU batches up to fixed size; includes final partial batch, "
+                "not per-request latency"
+            ),
+        }
+        for arm in MODEL_ARMS
+    }
 
 
 def requested_compute_at_timeout_usd() -> float:
@@ -246,15 +269,13 @@ def score_feature_snapshot(
     scores_hash = spike.atomic_write_tsv_gzip(output_path, SCORE_FIELDS, scored_rows())
     if count != expected_rows:
         raise ValueError("Shadow score row count differs from the snapshot")
-    timing = {
-        arm: {
-            "batch_count": len(batch_seconds[arm]), "batch_size": BATCH_SIZE,
-            "p50_encode_and_forward_ms": 1000 * percentile_nearest(batch_seconds[arm], 0.5),
-            "p95_encode_and_forward_ms": 1000 * percentile_nearest(batch_seconds[arm], 0.95),
-            "scope": "fixed CPU batch, not per-request latency",
-        }
-        for arm in MODEL_ARMS
-    }
+    timing = summarize_batch_timings(batch_seconds)
+    timing_path = output_path.parent / BATCH_TIMINGS_NAME
+    timing_hash = spike.atomic_write_json(timing_path, {
+        "unit": "seconds", "batch_size": BATCH_SIZE, "rows": count,
+        "scope": "encode and forward on CPU batches up to fixed size; includes final partial batch",
+        "samples_by_arm": batch_seconds,
+    })
     distributions = {
         arm: {
             "min": min(scores[arm]), "p50": percentile_nearest(scores[arm], 0.5),
@@ -266,6 +287,7 @@ def score_feature_snapshot(
         "path": output_path.name, "sha256": scores_hash, "rows": count,
         "unknown_category_counts": unknown_counts,
         "score_distributions": distributions, "batch_latency": timing,
+        "batch_timings": {"path": timing_path.name, "sha256": timing_hash},
     }
 
 
@@ -321,11 +343,24 @@ def complete_manifest(run_directory: Path, config_sha256: str) -> dict | None:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest["status"] != "complete" or manifest["config_sha256"] != config_sha256:
         raise ValueError("Existing shadow manifest differs from fixed configuration")
+    if set(manifest["artifacts"]) != {"features", "scores", "batch_timings"}:
+        raise ValueError("Existing shadow manifest is missing a required artifact")
     for artifact in manifest["artifacts"].values():
         path = run_directory / artifact["path"]
         if not path.resolve().is_relative_to(run_directory.resolve()):
             raise ValueError("Shadow manifest artifact escapes run directory")
         spike.verify_artifact(path, artifact["sha256"])
+    timings = json.loads(
+        (run_directory / manifest["artifacts"]["batch_timings"]["path"])
+        .read_text(encoding="utf-8")
+    )
+    latency = summarize_batch_timings(timings["samples_by_arm"])
+    if (timings["unit"] != "seconds" or timings["batch_size"] != BATCH_SIZE
+            or timings["rows"] != manifest["summary"]["rows"]
+            or latency[MODEL_ARMS[0]]["batch_count"]
+            != math.ceil(timings["rows"] / BATCH_SIZE)
+            or latency != manifest["summary"]["batch_latency"]):
+        raise ValueError("Recorded batch timings do not reproduce reported latency")
     return manifest
 
 
@@ -398,6 +433,10 @@ def run_remote(context: dict[str, object]) -> dict[str, object]:
         "source_sha256": selection["gzip_sha256"],
         "feature_snapshot_sha256": snapshot["sha256"],
         "scores_sha256": scored["sha256"],
+        "batch_timings_sha256": scored["batch_timings"]["sha256"],
+        "batch_timings_volume_path": str(
+            attempt_directory / scored["batch_timings"]["path"]
+        ),
         "checkpoint_sha256": {arm: checkpoints[arm][1] for arm in MODEL_ARMS},
         "archive_config_sha256": ARCHIVE_CONFIG_SHA256,
         "code_sha256": context["code_sha256"],
@@ -423,6 +462,11 @@ def run_remote(context: dict[str, object]) -> dict[str, object]:
             "scores": {
                 "path": str((attempt_directory / scored["path"]).relative_to(run_directory)),
                 "sha256": scored["sha256"],
+            },
+            "batch_timings": {
+                "path": str((attempt_directory / scored["batch_timings"]["path"])
+                            .relative_to(run_directory)),
+                "sha256": scored["batch_timings"]["sha256"],
             },
         },
         "summary": summary,
