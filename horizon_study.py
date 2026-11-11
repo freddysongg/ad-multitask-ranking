@@ -653,11 +653,10 @@ def _plot_result(summary: dict[str, object]) -> bytes:
     axes[1].set_title("Positive-label prevalence")
     axes[1].set_ylabel("Share of logged impressions")
     figure.suptitle("Retrospective same-period study · fixed 1M train · three seeds")
-    figure.text(
-        0.5, 0.01,
+    figure.supxlabel(
         "UID intervals condition on one test; 30-day training labels "
         "were not mature in the historical windows.",
-        ha="center", fontsize=9,
+        fontsize=9,
     )
     output = io.BytesIO()
     figure.savefig(output, format="png", dpi=160, bbox_inches="tight")

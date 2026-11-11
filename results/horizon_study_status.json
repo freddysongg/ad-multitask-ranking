@@ -1,0 +1,9 @@
+{
+  "ap_hypothesis_supported_conditional_on_fixed_seeds": false,
+  "config_sha256": "71f47f7c14caba9aef15d39d9d005136b716dde3ea22e6bf00393c39cc512364",
+  "evaluation_manifest_sha256": "db2ec57e711f07e2035873f4abd9e09ae505499af09fd3ad670e98b6840db62b",
+  "invocation_utc": "2026-11-11T00:05:40.811256+00:00",
+  "protocol_sha256": "6d8b0dce76b371d606f249915d9285310710ba58cf6ea2278d49ed787a69c421",
+  "status": "complete",
+  "test_rows": 500000
+}
