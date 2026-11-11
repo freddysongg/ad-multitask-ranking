@@ -1,0 +1,64 @@
+{
+  "actual_billing_verified": false,
+  "arm": "mmoe_3_experts",
+  "conversion_horizon": "seven days after impression; click time is unavailable",
+  "estimate_scope": "requested CPU and memory only; excludes startup, idle, storage, egress",
+  "model_load_ms": 566.1269680000003,
+  "parity": {
+    "absolute_tolerance": 1e-06,
+    "max_click_absolute_difference": 1.1920928955078125e-07,
+    "max_joint_archive_absolute_difference": 1.3810264043456755e-08,
+    "max_joint_shadow_absolute_difference": 1.3810264043456755e-08
+  },
+  "provenance": {
+    "archive_config_sha256": "87c6d1ffbbc4fdfb686097dd883c78c88886ff9cbd0f99ce6c871d0b3e8e6d6d",
+    "archive_index_sha256": "7e2b9abf417d9a5aae7ac71d49f7c2c63351c947e0b6f9043004a7378ea95f5d",
+    "archive_predictions_sha256": "bd36409eed078f28628f14f0e5f49109689aceb61fb6493808f6b854500dbfe5",
+    "checkpoint_sha256": "f176b37b33a6524049e2fe0feb3c1996ff58fe1179bcb591bbaf9f1a62cb9a9d",
+    "code_sha256": {
+      "horizon_study.py": "e471159561abe3bdd776c631dc88c55628e0dd5ea3fc3ea24830e0be34b7a5ff",
+      "models.py": "963c964a33eae6bf1e073d181f32c781253168676e4f9a6c339f4cdeae2eb009",
+      "rank_candidates.py": "2c4bb66042576e0d9722d11737c45db5fc6b2cea1bef7d890a56758f9d508f46",
+      "seven_day_train.py": "4002fa43f24fa15251049630667038972e8c1c235d8ef99774ed907493f71770",
+      "shadow_scoring.py": "1d9acf63f3563671a0bd17d736c8546767d139793dfc202808ed28d8e1f3a708",
+      "spike.py": "14de35252b577059783def8409b48b55e1dded083053c1547a416032abff56bc",
+      "train.py": "b55dc2fddc9e1717cf81d738a1a5d1a31a36faa2105e6dfee8369f4df2b933c3"
+    },
+    "comparison_sha256": "ae77cfc78e4242ceca1884129302faa3eb28948534870535c791b69826b3fe9d",
+    "feature_snapshot_sha256": "36589fb586059b2798f116ad9b0a222f2065482ceebed86d1216350ea83621bd",
+    "shadow_manifest_sha256": "974aaa73089dc5db65ec416bba3f7ec46cfe52138ab7097814b0e7edd99539a1",
+    "shadow_scores_sha256": "e3525d09c0f4e2dfb8e90ffbffeb02a56eb11380d8d145804fcae71cb8eabd2b",
+    "shadow_status_sha256": "1068a275f15fede71ed32b161155cc3df076a8ed31a17777de1203aaf8c937a5",
+    "source_sha256": "0ffe0591cae3ad5bf7c9ccf4ef92658fdf61a3cecc30e4f4ff3f920784ffc315"
+  },
+  "requested_compute_at_timeout_usd": 0.009191999999999999,
+  "resource_request": {
+    "cpu_cores": 2.0,
+    "memory_mib": 2048,
+    "timeout_seconds": 300
+  },
+  "sample_count": 50,
+  "sample_scope": "deterministic logged impressions used as mechanics-only inputs; not one real candidate set",
+  "seed": 42,
+  "status": "complete",
+  "unknown_category_counts": {
+    "campaign": 1,
+    "cat1": 0,
+    "cat2": 0,
+    "cat3": 1,
+    "cat4": 0,
+    "cat5": 0,
+    "cat6": 0,
+    "cat7": 1,
+    "cat8": 0,
+    "cat9": 0
+  },
+  "warm_request": {
+    "candidate_count": 50,
+    "p50_encode_forward_sort_ms": 0.5946340000004824,
+    "p95_encode_forward_sort_ms": 0.6518969999991242,
+    "repetitions": 128,
+    "scope": "one loaded CPU container; excludes network RTT, cold start, and production latency",
+    "top_k": 5
+  }
+}
