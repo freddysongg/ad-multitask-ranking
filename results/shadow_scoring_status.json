@@ -1,0 +1,118 @@
+{
+  "actual_billing_verified": false,
+  "archive_config_sha256": "87c6d1ffbbc4fdfb686097dd883c78c88886ff9cbd0f99ce6c871d0b3e8e6d6d",
+  "batch_latency": {
+    "direct_joint_mlp": {
+      "batch_count": 489,
+      "batch_size": 1024,
+      "p50_encode_and_forward_ms": 4.010757999999726,
+      "p95_encode_and_forward_ms": 5.847175999999621,
+      "scope": "CPU batches up to fixed size; includes final partial batch, not per-request latency"
+    },
+    "mmoe_3_experts": {
+      "batch_count": 489,
+      "batch_size": 1024,
+      "p50_encode_and_forward_ms": 4.336804000001138,
+      "p95_encode_and_forward_ms": 8.069317000000353,
+      "scope": "CPU batches up to fixed size; includes final partial batch, not per-request latency"
+    }
+  },
+  "batch_timings_sha256": "bc1b25c7940e8472227ce9303a9bbafeb0ad024dee5779d0d85570507938c804",
+  "batch_timings_volume_path": "/data/shadow_scoring/a0c38149d0b8ea3b/attempts/b04677d71226482a810c9d10aaad28dd/batch_timings.json",
+  "challenger_arm": "mmoe_3_experts",
+  "checkpoint_sha256": {
+    "direct_joint_mlp": "e7c71d751735bfe16807a3035f3d68a8ec865b36ef740bbd46233cbc7b976143",
+    "mmoe_3_experts": "f176b37b33a6524049e2fe0feb3c1996ff58fe1179bcb591bbaf9f1a62cb9a9d"
+  },
+  "code_sha256": {
+    "audit_mtl_value.py": "5a41d70777092f812714f187f714c73becab00a93d5c1571c09ccbc0efa82070",
+    "click_loss_ablation.py": "cd0c305d9e83ca8c42bc9484f02160dbeeaea9a4d699210ee4bec85f25f0017f",
+    "holdout.py": "c799b7bf783c4a1bbb48debac905341f4b8c1cf657d28c5b46984c13ad169f43",
+    "horizon_study.py": "e471159561abe3bdd776c631dc88c55628e0dd5ea3fc3ea24830e0be34b7a5ff",
+    "models.py": "963c964a33eae6bf1e073d181f32c781253168676e4f9a6c339f4cdeae2eb009",
+    "pilot.py": "5a9f9dffc9818ccd6801db5083d2cdaee325632d58f58c08d079a05f06d560a4",
+    "seven_day_data.py": "bfce457cbb32dc09f9500aadf128d7aaed6b712bbcc36ceb04d1d7f807a17af6",
+    "seven_day_scale_data.py": "516a5c81773835b5d7526bc11103f59b140ea12375fdb5dd1bcc1e30e53562f4",
+    "seven_day_scale_train.py": "d598da5c989343492a953c8c047cb86c63f0f8daa96a7cb4673b26675cf816bd",
+    "seven_day_train.py": "4002fa43f24fa15251049630667038972e8c1c235d8ef99774ed907493f71770",
+    "shadow_scoring.py": "1d9acf63f3563671a0bd17d736c8546767d139793dfc202808ed28d8e1f3a708",
+    "spike.py": "14de35252b577059783def8409b48b55e1dded083053c1547a416032abff56bc",
+    "train.py": "b55dc2fddc9e1717cf81d738a1a5d1a31a36faa2105e6dfee8369f4df2b933c3"
+  },
+  "config_sha256": "a0c38149d0b8ea3b099c975adfea61e922ccba64f0699a76e327ab2c425ae3e4",
+  "default_arm": "direct_joint_mlp",
+  "estimate_scope": "requested CPU and memory; excludes startup, idle, storage, egress",
+  "feature_snapshot_sha256": "36589fb586059b2798f116ad9b0a222f2065482ceebed86d1216350ea83621bd",
+  "manifest_sha256": "974aaa73089dc5db65ec416bba3f7ec46cfe52138ab7097814b0e7edd99539a1",
+  "missing_feature_counts": {
+    "campaign": 0,
+    "cat1": 0,
+    "cat2": 0,
+    "cat3": 0,
+    "cat4": 0,
+    "cat5": 0,
+    "cat6": 0,
+    "cat7": 0,
+    "cat8": 0,
+    "cat9": 0
+  },
+  "parity": {
+    "absolute_tolerance": 1e-06,
+    "max_absolute_difference": {
+      "direct_joint_mlp": 0.0,
+      "mmoe_3_experts": 0.0
+    },
+    "rows": 500000
+  },
+  "process_peak_rss_mib": 642.50390625,
+  "remote_wall_seconds": 34.416326982,
+  "requested_compute_estimate_usd": 0.0015129417341287201,
+  "rows": 500000,
+  "run_utc": "2026-11-11T02:18:24.001783+00:00",
+  "scope": "offline shadow replay of displayed impressions",
+  "score_distributions": {
+    "direct_joint_mlp": {
+      "max": 0.669612467288971,
+      "min": 6.617306644329801e-05,
+      "p50": 0.012012561783194542,
+      "p95": 0.1246378943324089
+    },
+    "mmoe_3_experts": {
+      "max": 0.8600455522537231,
+      "min": 9.979374590329826e-05,
+      "p50": 0.01041854452341795,
+      "p95": 0.11991327255964279
+    }
+  },
+  "scores_sha256": "e3525d09c0f4e2dfb8e90ffbffeb02a56eb11380d8d145804fcae71cb8eabd2b",
+  "source_sha256": "0ffe0591cae3ad5bf7c9ccf4ef92658fdf61a3cecc30e4f4ff3f920784ffc315",
+  "status": "complete",
+  "unknown_category_counts": {
+    "direct_joint_mlp": {
+      "campaign": 462,
+      "cat1": 0,
+      "cat2": 35,
+      "cat3": 8738,
+      "cat4": 0,
+      "cat5": 0,
+      "cat6": 0,
+      "cat7": 20322,
+      "cat8": 0,
+      "cat9": 0
+    },
+    "mmoe_3_experts": {
+      "campaign": 462,
+      "cat1": 0,
+      "cat2": 35,
+      "cat3": 8738,
+      "cat4": 0,
+      "cat5": 0,
+      "cat6": 0,
+      "cat7": 20322,
+      "cat8": 0,
+      "cat9": 0
+    }
+  },
+  "volume_path": "/data/shadow_scoring/a0c38149d0b8ea3b",
+  "working_objective": "click and conversion within seven days after impression"
+}
