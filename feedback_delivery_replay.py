@@ -225,11 +225,17 @@ def plot_states(snapshots: list[dict[str, int]]) -> bytes:
     axis.bar(positions, negative,
              bottom=[pending[index] + positive[index] for index in positions],
              label="Negative closed")
-    axis.set_xticks(positions,
-                    [f"{point['mature_rows']:,} mature" for point in snapshots])
+    axis.set_xticks(positions, [
+        f"Day {point['cutoff_seconds_inclusive'] / prior.DAY_SECONDS:.1f}\n"
+        f"{point['mature_rows']:,} mature"
+        for point in snapshots
+    ])
     axis.set_ylabel("Logged impressions")
     axis.set_title("Synthetic one-day report delay; fixed saved predictions")
-    axis.set_xlabel("Event-time checkpoint; not observed reporting latency")
+    axis.set_xlabel(
+        "Elapsed days since dataset timestamp 0\n"
+        "Not calendar dates or observed reporting latency"
+    )
     axis.legend()
     figure.tight_layout()
     output = io.BytesIO()
