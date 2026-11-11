@@ -1,0 +1,210 @@
+{
+  "actual_billing_verified": false,
+  "candidates_per_request": 1,
+  "click_outcome": {
+    "arrival_time_available": false,
+    "clicked_rows": 8
+  },
+  "conversion_feedback": {
+    "delivery_delay_seconds": 86400,
+    "negative_closure_seconds_after_impression": 691200,
+    "negative_rows": 8,
+    "positive_rows": 4,
+    "timeline": [
+      {
+        "closed_negative_rows": 0,
+        "cutoff_seconds_inclusive": 2246565,
+        "known_positive_rows": 0,
+        "pending_rows": 12
+      },
+      {
+        "closed_negative_rows": 0,
+        "cutoff_seconds_inclusive": 2332996,
+        "known_positive_rows": 0,
+        "pending_rows": 12
+      },
+      {
+        "closed_negative_rows": 0,
+        "cutoff_seconds_inclusive": 2332997,
+        "known_positive_rows": 1,
+        "pending_rows": 11
+      },
+      {
+        "closed_negative_rows": 0,
+        "cutoff_seconds_inclusive": 2371657,
+        "known_positive_rows": 1,
+        "pending_rows": 11
+      },
+      {
+        "closed_negative_rows": 0,
+        "cutoff_seconds_inclusive": 2371658,
+        "known_positive_rows": 2,
+        "pending_rows": 10
+      },
+      {
+        "closed_negative_rows": 0,
+        "cutoff_seconds_inclusive": 2447566,
+        "known_positive_rows": 2,
+        "pending_rows": 10
+      },
+      {
+        "closed_negative_rows": 0,
+        "cutoff_seconds_inclusive": 2447567,
+        "known_positive_rows": 3,
+        "pending_rows": 9
+      },
+      {
+        "closed_negative_rows": 0,
+        "cutoff_seconds_inclusive": 2627705,
+        "known_positive_rows": 3,
+        "pending_rows": 9
+      },
+      {
+        "closed_negative_rows": 0,
+        "cutoff_seconds_inclusive": 2627706,
+        "known_positive_rows": 4,
+        "pending_rows": 8
+      },
+      {
+        "closed_negative_rows": 0,
+        "cutoff_seconds_inclusive": 2937602,
+        "known_positive_rows": 4,
+        "pending_rows": 8
+      },
+      {
+        "closed_negative_rows": 1,
+        "cutoff_seconds_inclusive": 2937603,
+        "known_positive_rows": 4,
+        "pending_rows": 7
+      },
+      {
+        "closed_negative_rows": 1,
+        "cutoff_seconds_inclusive": 2937608,
+        "known_positive_rows": 4,
+        "pending_rows": 7
+      },
+      {
+        "closed_negative_rows": 2,
+        "cutoff_seconds_inclusive": 2937609,
+        "known_positive_rows": 4,
+        "pending_rows": 6
+      },
+      {
+        "closed_negative_rows": 3,
+        "cutoff_seconds_inclusive": 2937610,
+        "known_positive_rows": 4,
+        "pending_rows": 5
+      },
+      {
+        "closed_negative_rows": 4,
+        "cutoff_seconds_inclusive": 2937611,
+        "known_positive_rows": 4,
+        "pending_rows": 4
+      },
+      {
+        "closed_negative_rows": 4,
+        "cutoff_seconds_inclusive": 2937613,
+        "known_positive_rows": 4,
+        "pending_rows": 4
+      },
+      {
+        "closed_negative_rows": 5,
+        "cutoff_seconds_inclusive": 2937614,
+        "known_positive_rows": 4,
+        "pending_rows": 3
+      },
+      {
+        "closed_negative_rows": 5,
+        "cutoff_seconds_inclusive": 2937620,
+        "known_positive_rows": 4,
+        "pending_rows": 3
+      },
+      {
+        "closed_negative_rows": 6,
+        "cutoff_seconds_inclusive": 2937621,
+        "known_positive_rows": 4,
+        "pending_rows": 2
+      },
+      {
+        "closed_negative_rows": 6,
+        "cutoff_seconds_inclusive": 2937622,
+        "known_positive_rows": 4,
+        "pending_rows": 2
+      },
+      {
+        "closed_negative_rows": 7,
+        "cutoff_seconds_inclusive": 2937623,
+        "known_positive_rows": 4,
+        "pending_rows": 1
+      },
+      {
+        "closed_negative_rows": 7,
+        "cutoff_seconds_inclusive": 2937626,
+        "known_positive_rows": 4,
+        "pending_rows": 1
+      },
+      {
+        "closed_negative_rows": 8,
+        "cutoff_seconds_inclusive": 2937627,
+        "known_positive_rows": 4,
+        "pending_rows": 0
+      }
+    ]
+  },
+  "event_time": "dataset-relative seconds; UTC calendar origin unavailable",
+  "limits": [
+    "One candidate per request exercises scoring and feedback linkage, not ranking order.",
+    "Rows were selected using finalized outcomes; this is not an evaluation cohort.",
+    "Conversion reports and their one-day arrival lag are reconstructed and synthetic.",
+    "Click arrival times and outcomes for unshown candidates are unavailable."
+  ],
+  "provenance": {
+    "checkpoint_sha256": "f176b37b33a6524049e2fe0feb3c1996ff58fe1179bcb591bbaf9f1a62cb9a9d",
+    "code_sha256": {
+      "feedback_delivery_replay.py": "ea72399d5f5196b0ba826f6be501d2d0e91b628bdc9b76ffbdf20a7898228800",
+      "feedback_replay.py": "1da0cab39e73b87a97af8da5d6a9ac09d17e0387ae8454c5d515f586d748dc2a",
+      "horizon_study.py": "e471159561abe3bdd776c631dc88c55628e0dd5ea3fc3ea24830e0be34b7a5ff",
+      "models.py": "963c964a33eae6bf1e073d181f32c781253168676e4f9a6c339f4cdeae2eb009",
+      "rank_candidates.py": "2c4bb66042576e0d9722d11737c45db5fc6b2cea1bef7d890a56758f9d508f46",
+      "score_feedback_trace.py": "c5ba75a67900757e295e23e152f0281f508a24ea9b9fc8e8dbe0a279207c70f8",
+      "seven_day_train.py": "4002fa43f24fa15251049630667038972e8c1c235d8ef99774ed907493f71770",
+      "shadow_scoring.py": "1d9acf63f3563671a0bd17d736c8546767d139793dfc202808ed28d8e1f3a708",
+      "spike.py": "14de35252b577059783def8409b48b55e1dded083053c1547a416032abff56bc",
+      "train.py": "b55dc2fddc9e1717cf81d738a1a5d1a31a36faa2105e6dfee8369f4df2b933c3"
+    },
+    "feature_snapshot_sha256": "36589fb586059b2798f116ad9b0a222f2065482ceebed86d1216350ea83621bd",
+    "shadow_manifest_sha256": "974aaa73089dc5db65ec416bba3f7ec46cfe52138ab7097814b0e7edd99539a1",
+    "shadow_scores_sha256": "e3525d09c0f4e2dfb8e90ffbffeb02a56eb11380d8d145804fcae71cb8eabd2b",
+    "shadow_status_sha256": "1068a275f15fede71ed32b161155cc3df076a8ed31a17777de1203aaf8c937a5",
+    "source_sha256": "0ffe0591cae3ad5bf7c9ccf4ef92658fdf61a3cecc30e4f4ff3f920784ffc315"
+  },
+  "request_count": 12,
+  "resource_request": {
+    "cpu_cores": 2.0,
+    "memory_mib": 8192,
+    "timeout_seconds": 900
+  },
+  "scope": "outcome-selected mechanics fixture of separate displayed impressions",
+  "score_sanity": {
+    "absolute_tolerance": 1e-06,
+    "max_joint_shadow_absolute_difference": 4.456004454311824e-08,
+    "mean_p_click": 0.4495755111177762,
+    "mean_p_joint": 0.1058009421686764
+  },
+  "selection": {
+    "first_rows_per_group": 4,
+    "groups": [
+      "positive",
+      "clicked_negative",
+      "unclicked_negative"
+    ],
+    "source_day": 26
+  },
+  "source_report_projection": {
+    "max_impressions_per_report": 17,
+    "positive_conversion_rows": 24754,
+    "reports_linked_to_multiple_impressions": 2250,
+    "unique_conversion_reports": 21740
+  },
+  "status": "complete"
+}
