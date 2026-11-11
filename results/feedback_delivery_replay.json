@@ -1,0 +1,101 @@
+{
+  "conversion_report_projection": {
+    "max_impressions_per_report": 17,
+    "positive_conversion_rows": 24754,
+    "reports_linked_to_multiple_impressions": 2250,
+    "unique_conversion_reports": 21740
+  },
+  "cutoffs": [
+    {
+      "closed_negative_rows": 113779,
+      "cutoff_seconds_inclusive": 3023999,
+      "duplicate_deliveries_ignored": 0,
+      "eligible_links_delivered": 13960,
+      "known_positive_before_maturity_rows": 10623,
+      "known_positive_rows": 13960,
+      "mature_positive_rows": 3337,
+      "mature_rows": 117116,
+      "out_of_window_links_ignored": 108,
+      "pending_rows": 372261,
+      "reports_not_yet_delivered": 9233,
+      "unique_reports_delivered": 12507
+    },
+    {
+      "closed_negative_rows": 301104,
+      "cutoff_seconds_inclusive": 3196799,
+      "duplicate_deliveries_ignored": 0,
+      "eligible_links_delivered": 15091,
+      "known_positive_before_maturity_rows": 5731,
+      "known_positive_rows": 15091,
+      "mature_positive_rows": 9360,
+      "mature_rows": 310464,
+      "out_of_window_links_ignored": 744,
+      "pending_rows": 183805,
+      "reports_not_yet_delivered": 7727,
+      "unique_reports_delivered": 14013
+    },
+    {
+      "closed_negative_rows": 484567,
+      "cutoff_seconds_inclusive": 3362399,
+      "duplicate_deliveries_ignored": 0,
+      "eligible_links_delivered": 15433,
+      "known_positive_before_maturity_rows": 0,
+      "known_positive_rows": 15433,
+      "mature_positive_rows": 15433,
+      "mature_rows": 500000,
+      "out_of_window_links_ignored": 1773,
+      "pending_rows": 0,
+      "reports_not_yet_delivered": 6558,
+      "unique_reports_delivered": 15182
+    }
+  ],
+  "full_maturity_label_and_metric_parity": "passed",
+  "limits": [
+    "Reports are reconstructed from finalized Criteo rows, not an independent event log.",
+    "One-day arrival delay is synthetic; actual reporting and ingestion latency are unknown.",
+    "Click timestamps are unavailable, so this does not replay CTR feedback.",
+    "All joint7 labels can close before later out-of-window conversion reports arrive.",
+    "Saved scores and opened logged impressions do not establish online or future-period lift.",
+    "Publisher-defined negative outcome completeness remains unverified."
+  ],
+  "protocol": {
+    "cutoffs_seconds_inclusive": [
+      3023999,
+      3196799,
+      3362399
+    ],
+    "delivery_delay_seconds": 86400,
+    "maturity_horizon_seconds_inclusive": 604800,
+    "same_time_order": "conversion report before unresolved-label closure",
+    "target": "joint7"
+  },
+  "protocol_sha256": "7727b75fe26e4a11a26fafadc8dd075521b5e8c96aa9c0a2c217aabd5e0fd091",
+  "provenance": {
+    "code_sha256": {
+      "click_loss_ablation.py": "cd0c305d9e83ca8c42bc9484f02160dbeeaea9a4d699210ee4bec85f25f0017f",
+      "diagnose_spike.py": "6569194fe142800f09d84e359e79fc7d32d8a51b651137c71bf2e8c009ae8842",
+      "feedback_delivery_replay.py": "3775499a0aaeb7741ded94adc09d23e2ca39cb43e030b4eb608ae3bc2652bef4",
+      "feedback_replay.py": "1da0cab39e73b87a97af8da5d6a9ac09d17e0387ae8454c5d515f586d748dc2a",
+      "horizon_study.py": "e471159561abe3bdd776c631dc88c55628e0dd5ea3fc3ea24830e0be34b7a5ff",
+      "report_holdout.py": "a54d63d89d82c8b5e9a9006c639287373639f40c7a49a3ee609f4f0a08f3160e",
+      "seven_day_train.py": "4002fa43f24fa15251049630667038972e8c1c235d8ef99774ed907493f71770",
+      "shadow_scoring.py": "1d9acf63f3563671a0bd17d736c8546767d139793dfc202808ed28d8e1f3a708",
+      "spike.py": "14de35252b577059783def8409b48b55e1dded083053c1547a416032abff56bc",
+      "train.py": "b55dc2fddc9e1717cf81d738a1a5d1a31a36faa2105e6dfee8369f4df2b933c3"
+    },
+    "feature_snapshot_sha256": "36589fb586059b2798f116ad9b0a222f2065482ceebed86d1216350ea83621bd",
+    "previous_feedback_report_sha256": "9b14a19eaf64fe73b89c699732a94e85368e50530d559697f15df7f6a37afe3f",
+    "scores_sha256": "e3525d09c0f4e2dfb8e90ffbffeb02a56eb11380d8d145804fcae71cb8eabd2b",
+    "shadow_manifest_sha256": "974aaa73089dc5db65ec416bba3f7ec46cfe52138ab7097814b0e7edd99539a1",
+    "shadow_status_sha256": "1068a275f15fede71ed32b161155cc3df076a8ed31a17777de1203aaf8c937a5",
+    "source_sha256": "0ffe0591cae3ad5bf7c9ccf4ef92658fdf61a3cecc30e4f4ff3f920784ffc315"
+  },
+  "resource_request": {
+    "cpu_cores": 2.0,
+    "memory_mib": 8192,
+    "timeout_seconds": 900
+  },
+  "rows": 500000,
+  "scope": "synthetic conversion-report delivery over frozen logged impressions",
+  "status": "complete"
+}
