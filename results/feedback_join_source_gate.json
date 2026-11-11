@@ -1,0 +1,54 @@
+{
+  "checked_utc": "2026-11-11T04:39:14Z",
+  "scope": "feasibility of observed feedback arrival and an unopened later impression period",
+  "input_report_sha256": {
+    "source_validity_audit.json": "e50877658e24db8538bdf491a08cc2c0584e81dc05cecf013a6045a2540195b9",
+    "seven_day_scale_data_manifest.json": "4945a277648bd2eef82ea987b2b173fbfc71d2578e9770aa83bec39ba004b343",
+    "feedback_replay.json": "9b14a19eaf64fe73b89c699732a94e85368e50530d559697f15df7f6a37afe3f"
+  },
+  "source_schema_gate": {
+    "has_impression_timestamp": true,
+    "has_conversion_event_timestamp": true,
+    "has_feedback_ingestion_timestamp": false,
+    "has_independent_conversion_event_log": false,
+    "has_source_issued_impression_id": false,
+    "max_source_impression_timestamp_seconds": 2671199,
+    "existing_test_window_seconds_half_open": [2246400, 2671200],
+    "full_source_conversion_ids_with_multiple_users": 2910,
+    "full_source_conversion_ids_with_multiple_timestamps": 2910
+  },
+  "pinned_sample_key_check": {
+    "method": "Stream the pinned gzip on Modal, verify SHA-256, count identities among positive conversion rows, and assert 500000 rows with 15433 joint7 positives.",
+    "source_gzip_sha256": "0ffe0591cae3ad5bf7c9ccf4ef92658fdf61a3cecc30e4f4ff3f920784ffc315",
+    "rows": 500000,
+    "positive_conversion_rows": 24754,
+    "joint7_rows": 15433,
+    "distinct_conversion_ids": 21734,
+    "conversion_ids_mapping_to_multiple_uid_or_times": 6,
+    "uid_and_id_pairs_mapping_to_multiple_times": 0,
+    "id_and_time_pairs_mapping_to_multiple_users": 0,
+    "distinct_uid_id_time_events": 21740,
+    "uid_id_time_events_linked_to_multiple_impressions": 2250,
+    "max_impressions_per_uid_id_time_event": 17,
+    "impression_time_min_seconds": 2246403,
+    "impression_time_max_seconds": 2671199,
+    "conversion_time_max_seconds": 5255652
+  },
+  "gate_results": {
+    "retrospective_event_time_fanout": "feasible from finalized rows; a composite conversion identity can link to multiple impressions",
+    "observed_feedback_arrival": "blocked: no ingestion timestamp or independent feedback stream",
+    "unopened_later_impression_period": "blocked in the pinned source: its last impression day is already used by the test window",
+    "production_style_impression_join": "blocked: the source has no issued impression ID or independent feedback-to-impression linkage; the shadow score row_index is local to this frozen snapshot"
+  },
+  "source_descriptions": {
+    "criteo_attribution": "https://ailab.criteo.com/criteo-attribution-modeling-bidding-dataset/",
+    "criteo_sponsored_search": "https://ailab.criteo.com/criteo-sponsored-search-conversion-log-dataset/",
+    "criteo_private_ad": "https://huggingface.co/datasets/criteo/CriteoPrivateAd/blob/343645889b157f104ac23d0d07afa6a18115eb30/README.md"
+  },
+  "limits": [
+    "Conversion IDs are not globally unique in the observed source; sample composite identities are not proof of global uniqueness.",
+    "The sample check reuses the opened test rows and is a data-source audit, not a new model evaluation.",
+    "Event time is not observed delivery or ingestion time.",
+    "No external dataset was downloaded or validated for replacement."
+  ]
+}
